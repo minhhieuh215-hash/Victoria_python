@@ -49,6 +49,26 @@ def load_state_history(provinces_dict):
                             # Kệ nó, bỏ qua các chuỗi tào lao trong file game
                             continue
 
+    # Áp dụng bản đồ Đông Nam Á 1836 chuẩn hóa (nếu có data/sea_map_overrides.json)
+    overrides_path = os.path.join("data", "sea_map_overrides.json")
+    if os.path.exists(overrides_path):
+        import json
+        try:
+            with open(overrides_path, "r", encoding="utf-8") as f_ov:
+                ov_map = json.load(f_ov)
+            applied_ov = 0
+            for hex_pid, new_owner in ov_map.items():
+                hex_str = str(hex_pid).strip().lstrip("xX")
+                if len(hex_str) != 6:
+                    continue
+                target_color = (int(hex_str[0:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
+                if target_color in provinces_dict:
+                    provinces_dict[target_color].owner = new_owner
+                    applied_ov += 1
+            print(f"[OK] Applied {applied_ov} Southeast Asia 1836 map overrides.")
+        except Exception as e_ov:
+            print(f"[WARN] Could not apply sea_map_overrides.json: {e_ov}")
+
     try:
         import sys
         sys.stdout.buffer.write(("Đã chia chác lãnh thổ xong cho năm 1836!\n").encode("utf-8"))

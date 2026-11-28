@@ -1,0 +1,181 @@
+{
+  "defaults": {
+    "font": {
+      "name": "eb_garamond",
+      "size": 16,
+      "style": "regular"
+    }
+  },
+  "custom_fonts": [
+    {
+      "name": "eb_garamond",
+      "size": 12,
+      "style": "regular",
+      "file_path": "data/fonts/EBGaramond-Regular.ttf"
+    },
+    {
+      "name": "eb_garamond",
+      "size": 14,
+      "style": "regular",
+      "file_path": "data/fonts/EBGaramond-Regular.ttf"
+    },
+    {
+      "name": "eb_garamond",
+      "size": 16,
+      "style": "regular",
+      "file_path": "data/fonts/EBGaramond-Regular.ttf"
+    },
+    {
+      "name": "eb_garamond",
+      "size": 16,
+      "style": "bold",
+      "file_path": "data/fonts/EBGaramond-Bold.ttf"
+    },
+    {
+      "name": "eb_garamond",
+      "size": 18,
+      "style": "bold",
+      "file_path": "data/fonts/EBGaramond-Bold.ttf"
+    },
+    {
+      "name": "eb_garamond",
+      "size": 20,
+      "style": "bold",
+      "file_path": "data/fonts/EBGaramond-Bold.ttf"
+    }
+  ],
+  "panel": {
+    "colours": {
+      "dark_bg": "#1c1917",
+      "normal_border": "#1c1917"
+    }
+  },
+  "button": {
+    "colours": {
+      "normal_bg": "#2e2a24",
+      "hovered_bg": "#3e372e",
+      "active_bg": "#4f453a",
+      "disabled_bg": "#1c1917",
+      "normal_text": "#d4af37",
+      "hovered_text": "#ffd700",
+      "active_text": "#ffffff",
+      "disabled_text": "#777777",
+      "normal_border": "#2e2a24",
+      "hovered_border": "#3e372e",
+      "active_border": "#ffffff",
+      "disabled_border": "#555555"
+    },
+    "font": {
+      "name": "eb_garamond",
+      "size": 16,
+      "style": "bold"
+    }
+  },
+  "label": {
+    "colours": {
+      "normal_text": "#ffffff"
+    },
+    "font": {
+      "name": "eb_garamond",
+      "size": 16,
+      "style": "regular"
+    }
+  },
+  "tool_tip": {
+    "colours": {
+      "normal_bg": "#12100e",
+      "normal_text": "#ffffff",
+      "normal_border": "#2e2a24"
+    },
+    "font": {
+      "name": "eb_garamond",
+      "size": 14,
+      "style": "regular"
+    }
+  },
+  "#market_title": {
+    "font": {
+      "name": "eb_garamond",
+      "size": 20,
+      "style": "bold"
+    },
+    "colours": {
+      "normal_text": "#d4af37"
+    }
+  },
+  "#market_close_btn": {
+    "colours": {
+      "normal_bg": "#7a1a1a",
+      "hovered_bg": "#a82e2e",
+      "active_bg": "#c74242",
+      "normal_text": "#ffffff",
+      "hovered_text": "#ffffff",
+      "normal_border": "#7a1a1a",
+      "hovered_border": "#a82e2e"
+    },
+    "font": {
+      "name": "eb_garamond",
+      "size": 16,
+      "style": "bold"
+    }
+  },
+  "#market_group_title": {
+    "font": {
+      "name": "eb_garamond",
+      "size": 18,
+      "style": "bold"
+    },
+    "colours": {
+      "normal_text": "#d4af37"
+    }
+  },
+  "#market_good_btn": {
+    "colours": {
+      "normal_bg": "#24201c",
+      "hovered_bg": "#2e2824",
+      "active_bg": "#3b332e",
+      "normal_border": "#24201c",
+      "hovered_border": "#2e2824"
+    }
+  },
+  "#market_good_name": {
+    "font": {
+      "name": "eb_garamond",
+      "size": 14,
+      "style": "regular"
+    },
+    "colours": {
+      "normal_text": "#ffffff"
+    }
+  },
+  "#market_good_price": {
+    "font": {
+      "name": "eb_garamond",
+      "size": 14,
+      "style": "regular"
+    },
+    "colours": {
+      "normal_text": "#ffffff"
+    }
+  },
+  "#market_good_stats": {
+    "font": {
+      "name": "eb_garamond",
+      "size": 12,
+      "style": "regular"
+    },
+    "colours": {
+      "normal_text": "#aaaaaa"
+    }
+  },
+  "#market_good_dev": {
+    "font": {
+      "name": "eb_garamond",
+      "size": 12,
+      "style": "regular"
+    },
+    "colours": {
+      "normal_text": "#aaaaaa"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local agent / editor temp
+.gemini/
+engine/Victoria-code.lnk
+countries_page.html
+test_scrape_result.json

@@ -1,267 +1,463 @@
 """
 engine/economy.py
-Hệ thống kinh tế cho Victoria 3 Simple Engine
+Hệ thống kinh tế, phân tích Thu/Chi chi tiết & Bảng xếp hạng Hàng hóa toàn cầu cho VICTORIA.
 """
 from config import BASE_TAX_RATE, BASE_GDP_GROWTH, BASE_POP_GROWTH
 
+# ── THƯỞNG HẠNG #1 SẢN XUẤT THẾ GIỚI CHO TỪNG MẶT HÀNG ─────────────────────
+# good_key: (ten_vi, prestige_bonus, stat_label, effect_dict)
+COMMODITY_LEADER_BONUSES = {
+    "grain":       ("Lúa mì",       4.0, "+15% Tăng dân số",       {"pop_growth": 0.0005}),
+    "fish":        ("Cá tươi",      3.0, "+8% Tăng dân số",        {"pop_growth": 0.0003}),
+    "meat":        ("Thịt gia súc", 4.0, "+£35 Thu nhập nông sản", {"treasury": 35}),
+    "fruit":       ("Trái cây",     3.0, "+£30 Xuất khẩu",         {"treasury": 30}),
+    "sugar":       ("Đường mía",    4.0, "+£45 Thương mại",        {"treasury": 45}),
+    "tea":         ("Chè xanh",     5.0, "+£55 Độc quyền Trà",     {"treasury": 55}),
+    "coffee":      ("Cà phê",       5.0, "+£55 Xuất khẩu Cà phê",  {"treasury": 55}),
+    "wood":        ("Gỗ lâm sản",   4.0, "+£40 Công nghiệp gỗ",    {"treasury": 40}),
+    "coal":        ("Than đá",      6.0, "+6% Tăng trưởng GDP",    {"gdp_mult": 1.006}),
+    "iron":        ("Quặng sắt",    6.0, "+5% Công nghiệp nặng",   {"gdp_mult": 1.005}),
+    "fabric":      ("Vải sợi",      4.0, "+£45 Dệt may",           {"treasury": 45}),
+    "oil":         ("Dầu mỏ",      10.0, "+10% GDP & Hậu cần",     {"gdp_mult": 1.01, "treasury": 75}),
+    "rubber":      ("Cao su",       8.0, "+£65 Xuất khẩu Cao su",  {"treasury": 65}),
+    "electricity": ("Điện năng",   10.0, "+15% Tốc độ Nghiên cứu", {"research": 3.0}),
+    "steel":       ("Thép tấm",     8.0, "+10% Quân lực (+500 quân)", {"army": 500}),
+    "clothes":     ("Quần áo",      5.0, "+£55 Thương mại dệt",    {"treasury": 55}),
+    "glass":       ("Thủy tinh",    4.0, "+0.2% Học thức/tháng",   {"literacy": 0.002}),
+    "tools":       ("Công cụ",      6.0, "+5% Hiệu suất GDP",      {"gdp_mult": 1.005}),
+    "paper":       ("Giấy viết",    5.0, "+12% Tốc độ Nghiên cứu", {"research": 2.5}),
+    "furniture":   ("Nội thất",     4.0, "+£45 Thủ công mỹ nghệ",  {"treasury": 45}),
+    "opium":       ("Thuốc phiện",  5.0, "+£80 Lợi nhuận độc quyền", {"treasury": 80}),
+}
+
+
+def compute_bloc_bonuses(country, game_state=None):
+    """Tính thưởng khi quốc gia làm chủ Khối Liên minh (Power Bloc Leader) hoặc thành viên."""
+    leads = getattr(country, "leads_bloc", False)
+    members = set(getattr(country, "power_bloc", set())) | set(getattr(country, "subjects", set()))
+    member_cnt = len(members)
+    if leads and member_cnt >= 0:
+        return {
+            "is_leader": True,
+            "member_count": member_cnt,
+            "treasury_bonus": 25.0 * max(1, member_cnt),
+            "prestige_bonus": 0.4 + 0.25 * member_cnt,
+            "gdp_mult": 1.0 + min(0.15, 0.03 + 0.015 * member_cnt),
+            "army_mult": 1.0 + min(0.20, 0.05 + 0.02 * member_cnt),
+        }
+    return {
+        "is_leader": False,
+        "member_count": member_cnt,
+        "treasury_bonus": 0.0,
+        "prestige_bonus": 0.0,
+        "gdp_mult": 1.0,
+        "army_mult": 1.0,
+    }
+
+
+def _populate_country_production(country):
+    """Tính sản lượng 21 loại hàng hóa của quốc gia từ công trình & nền kinh tế cơ bản."""
+    prod = {}
+    pop = max(0.1, getattr(country, "population", 1.0))
+    gdp = max(1.0, getattr(country, "gdp", 10.0))
+
+    # Sản lượng nền tự nhiên theo dân số & GDP (để BXH 21 hàng hóa luôn sống động từ Turn 1)
+    prod["grain"] = round(pop * 3.5, 1)
+    prod["fish"] = round(pop * 1.0, 1)
+    prod["meat"] = round(pop * 1.2, 1)
+    prod["wood"] = round(pop * 1.5, 1)
+    prod["fabric"] = round(pop * 1.1, 1)
+    prod["clothes"] = round(gdp * 0.08, 1)
+    prod["tools"] = round(gdp * 0.06, 1)
+    prod["furniture"] = round(gdp * 0.05, 1)
+    prod["paper"] = round(gdp * 0.04 + getattr(country, "literacy", 0.2) * 15.0, 1)
+    prod["glass"] = round(gdp * 0.03, 1)
+    prod["coal"] = round(gdp * 0.09, 1)
+    prod["iron"] = round(gdp * 0.07, 1)
+    prod["steel"] = round(gdp * 0.05, 1)
+
+    # Đặc sản khu vực theo quốc gia để tạo sự đa dạng địa lý chân thực
+    tag = getattr(country, "tag", "")
+    if tag in ("BRZ", "COL", "VNZ", "MEX", "CUB", "DAI", "SIA", "IDN", "NET", "POR"):
+        prod["coffee"] = prod.get("coffee", 0) + round(pop * 2.2 + 8, 1)
+        prod["sugar"] = prod.get("sugar", 0) + round(pop * 2.0 + 6, 1)
+        prod["fruit"] = prod.get("fruit", 0) + round(pop * 1.8 + 5, 1)
+    if tag in ("CHI", "GBR", "EIC", "JAP", "DAI", "CEY"):
+        prod["tea"] = prod.get("tea", 0) + round(pop * 1.5 + 12, 1)
+        prod["opium"] = prod.get("opium", 0) + round(pop * 0.8 + 6, 1)
+    if tag in ("USA", "RUS", "GBR", "PRU", "FRA", "AUS"):
+        prod["steel"] = prod.get("steel", 0) + round(gdp * 0.12, 1)
+        prod["coal"] = prod.get("coal", 0) + round(gdp * 0.14, 1)
+
+    # Cộng sản lượng trực tiếp từ các Công trình đã xây trong các bang
+    if hasattr(country, "states"):
+        for state in country.states.values():
+            for building in getattr(state, "buildings", []):
+                bp = building.production
+                bt = building.type
+                if bt in ("farm", "rye_farm"):
+                    prod["grain"] = prod.get("grain", 0) + bp
+                    prod["fruit"] = prod.get("fruit", 0) + bp * 0.25
+                elif bt == "livestock_ranches":
+                    prod["meat"] = prod.get("meat", 0) + bp * 0.9
+                    prod["grain"] = prod.get("grain", 0) + bp * 0.3
+                elif bt == "cotton_plantation":
+                    prod["fabric"] = prod.get("fabric", 0) + bp
+                elif bt == "vineyard":
+                    prod["fruit"] = prod.get("fruit", 0) + bp * 1.4
+                    prod["sugar"] = prod.get("sugar", 0) + bp * 0.5
+                elif bt == "tea_plantation":
+                    prod["tea"] = prod.get("tea", 0) + bp * 1.5
+                elif bt == "coffee_plantation":
+                    prod["coffee"] = prod.get("coffee", 0) + bp * 1.5
+                elif bt == "opium_plantation":
+                    prod["opium"] = prod.get("opium", 0) + bp * 1.5
+                elif bt == "rubber_plantation":
+                    prod["rubber"] = prod.get("rubber", 0) + bp * 1.5
+                elif bt in ("mine", "coal_mine"):
+                    prod["coal"] = prod.get("coal", 0) + bp
+                elif bt == "iron_mine":
+                    prod["iron"] = prod.get("iron", 0) + bp
+                elif bt == "logging_camp":
+                    prod["wood"] = prod.get("wood", 0) + bp * 1.2
+                    prod["furniture"] = prod.get("furniture", 0) + bp * 0.4
+                elif bt == "oil_extraction":
+                    prod["oil"] = prod.get("oil", 0) + bp * 1.5
+                elif bt == "power_plant":
+                    prod["electricity"] = prod.get("electricity", 0) + bp * 1.4
+                elif bt == "chemical_plant":
+                    prod["glass"] = prod.get("glass", 0) + bp * 0.7
+                    prod["paper"] = prod.get("paper", 0) + bp * 0.6
+                elif bt in ("factory", "food_industry"):
+                    prod["grain"] = prod.get("grain", 0) + bp * 0.5
+                    prod["sugar"] = prod.get("sugar", 0) + bp * 0.5
+                elif bt == "textile_mill":
+                    prod["clothes"] = prod.get("clothes", 0) + bp * 1.0
+                    prod["fabric"] = prod.get("fabric", 0) + bp * 0.3
+                elif bt == "steel_mill":
+                    prod["steel"] = prod.get("steel", 0) + bp * 1.1
+                    prod["tools"] = prod.get("tools", 0) + bp * 0.5
+                elif bt == "arms_industry":
+                    prod["steel"] = prod.get("steel", 0) + bp * 0.6
+                    prod["tools"] = prod.get("tools", 0) + bp * 0.5
+                elif bt == "port":
+                    prod["fish"] = prod.get("fish", 0) + bp * 0.9
+                elif bt in ("school", "university", "admin_office"):
+                    prod["paper"] = prod.get("paper", 0) + 6.0 * building.level
+
+    country.production = prod
+    return prod
+
+
+def compute_commodity_rankings(countries):
+    """Tính Bảng xếp hạng Sản xuất toàn cầu cho 21 loại hàng hóa.
+    Returns: {good_key: [(tag, amount), ...]} (top 10 mỗi mặt hàng).
+    """
+    rankings = {}
+    for g in COMMODITY_LEADER_BONUSES.keys():
+        rows = []
+        for tag, c in countries.items():
+            if getattr(c, "is_colonizable", False):
+                continue
+            if not getattr(c, "production", None):
+                _populate_country_production(c)
+            amt = float(c.production.get(g, 0.0))
+            if amt > 0.05:
+                rows.append((tag, round(amt, 1)))
+        rows.sort(key=lambda x: x[1], reverse=True)
+        rankings[g] = rows[:10]
+    return rankings
+
+
+def get_country_top1_goods(tag, game_state):
+    """Trả về danh sách các mặt hàng mà quốc gia `tag` đang đứng Hạng #1 Thế giới."""
+    rankings = getattr(game_state, "commodity_rankings", None)
+    if not rankings:
+        rankings = compute_commodity_rankings(game_state.countries)
+        game_state.commodity_rankings = rankings
+    top1 = []
+    for g, rows in rankings.items():
+        if rows and rows[0][0] == tag:
+            top1.append((g, rows[0][1]))
+    return top1
+
+
 def calculate_country_gdp(country):
-    """
-    Tính GDP của một quốc gia dựa trên:
-    - Dân số
-    - Sản lượng công nghiệp
-    - Trình độ công nghệ
-    """
-    # GDP cơ bản từ dân số (mỗi người đóng góp ~0.5£)
+    """Tính GDP của một quốc gia dựa trên dân số, công nghiệp, học thức, công nghệ & khối liên minh."""
     base_gdp = country.population * 0.5
-    
-    # GDP từ sản xuất công nghiệp
-    industrial_gdp = 0
-    if hasattr(country, 'production'):
-        industrial_gdp = sum(country.production.values()) * 2
-        
-    # Project: Industrial Subsidies (+10% industrial GDP)
+    industrial_gdp = 0.0
+    if hasattr(country, 'production') and country.production:
+        industrial_gdp = sum(country.production.values()) * 0.45
     if hasattr(country, 'completed_projects') and "industrial_subsidies" in country.completed_projects:
         industrial_gdp *= 1.10
-    
-    # Bonus từ literacy (giáo dục)
-    literacy_bonus = 1 + (country.literacy * 0.5)
-    
-    # Bonus từ công nghệ
-    tech_bonus = 1 + (len(country.technologies) * 0.05)
-    
-    # Project multipliers
+
+    literacy_bonus = 1.0 + (country.literacy * 0.5)
+    tech_bonus = 1.0 + (len(getattr(country, "technologies", [])) * 0.05)
+
     project_mult = 1.0
     if hasattr(country, 'completed_projects'):
         if "transcontinental_railway" in country.completed_projects:
             project_mult += 0.15
         if "industrial_subsidies" in country.completed_projects:
             project_mult += 0.08
-    
-    return (base_gdp + industrial_gdp) * literacy_bonus * tech_bonus * project_mult
+
+    bloc_mult = compute_bloc_bonuses(country)["gdp_mult"]
+    computed = (base_gdp + industrial_gdp) * literacy_bonus * tech_bonus * project_mult * bloc_mult
+    # Giữ tăng trưởng mượt so với GDP lịch sử ban đầu (không tụt đột ngột về 0)
+    if country.gdp > 0:
+        return round(country.gdp * 0.92 + computed * 0.08 + country.gdp * BASE_GDP_GROWTH, 1)
+    return round(computed, 1)
+
+
+def calculate_budget_breakdown(country, game_state=None, player_tag=None):
+    """Tính bảng Thu / Chi chi tiết từng khoản để vừa cập nhật Kho bạc vừa hiển thị Tooltip!"""
+    # ── THU NHẬP (INCOME) ──
+    tax_from_gdp = country.gdp * country.tax_rate * 1.15
+
+    # Thuế tầng lớp giàu (chuẩn hóa theo đơn vị 100k dân -> cân bằng tuyệt đối!)
+    rich_pops = 0
+    if hasattr(country, 'pops'):
+        for pop in country.pops:
+            if pop.type in ('aristocrats', 'capitalists'):
+                rich_pops += pop.size
+    pop_tax = (rich_pops / 100000.0) * country.tax_rate * 32.0
+
+    # Thuế thương mại & công trình kinh tế
+    trade_inc = len(getattr(country, "trade_agreements", set())) * 22.0
+    if hasattr(country, "states"):
+        for st in country.states.values():
+            for b in getattr(st, "buildings", []):
+                if b.type in ("local_market", "bank", "port", "admin_office"):
+                    trade_inc += b.production * 0.45
+
+    # Cống phẩm Chư hầu & Thưởng Chủ Khối Liên minh
+    vassal_inc = len(getattr(country, "subjects", set())) * 35.0
+    bloc_info = compute_bloc_bonuses(country, game_state)
+    bloc_inc = bloc_info["treasury_bonus"]
+
+    # Thưởng dự án & Hạng #1 Hàng hóa
+    proj_inc = 0.0
+    if hasattr(country, 'completed_projects'):
+        if "agricultural_mechanization" in country.completed_projects:
+            tax_from_gdp *= 1.05
+        if "suez_canal" in country.completed_projects:
+            proj_inc += 300.0
+
+    top1_inc = 0.0
+    if game_state is not None:
+        for g_key, _ in get_country_top1_goods(country.tag, game_state):
+            eff = COMMODITY_LEADER_BONUSES.get(g_key, (None, 0, "", {}))[3]
+            top1_inc += eff.get("treasury", 0.0)
+
+    total_income = tax_from_gdp + pop_tax + trade_inc + vassal_inc + bloc_inc + proj_inc + top1_inc
+
+    # Áp dụng độ khó
+    difficulty = getattr(game_state, 'difficulty', 'normal') if game_state else 'normal'
+    diff_mult = 1.0
+    if player_tag and country.tag == player_tag:
+        diff_mult = 1.2 if difficulty == 'easy' else (0.85 if difficulty == 'hard' else 1.0)
+    else:
+        diff_mult = 1.15 if difficulty == 'hard' else (0.9 if difficulty == 'easy' else 1.0)
+    total_income *= diff_mult
+
+    # ── CHI TIÊU (EXPENSES) ──
+    # SỬA BUG CHÍNH: army_size tính bằng quân số thật (vd 54,000), chia 1000 để ra nghìn quân!
+    army_k = country.army_size / 1000.0
+    army_law = getattr(country, "active_laws", {}).get("Army Model", "Professional Army")
+    army_law_mult = 0.70 if army_law == "Peasant Levies" else (1.30 if army_law == "Mass Conscription" else 1.0)
+    war_mult = 1.45 if getattr(country, "at_war_with", None) else 1.0
+    army_cost = army_k * 4.2 * army_law_mult * war_mult
+
+    admin_cost = max(2.0, len(getattr(country, "states", {})) * 3.5)
+
+    building_cost = 0.0
+    if hasattr(country, 'states'):
+        for state in country.states.values():
+            building_cost += sum(b.upkeep for b in getattr(state, "buildings", []))
+
+    edu_law = getattr(country, "active_laws", {}).get("Education System", "No Schools")
+    edu_mult = 0.0 if edu_law == "No Schools" else (1.35 if edu_law == "Public Schools" else 0.75)
+    education_cost = country.literacy * 35.0 * edu_mult
+
+    # Chi phí duy trì khai phá thuộc địa (hiển thị để người chơi biết tiền đi đâu)
+    colonies = getattr(country, "active_colonies", None) or {}
+    colony_cost_est = sum(ci.get("turn_cost", 40) for ci in colonies.values())
+
+    # Lãi suất nợ nếu Kho bạc đang âm
+    debt_interest = abs(country.treasury) * 0.015 if country.treasury < 0 else 0.0
+
+    total_expense = army_cost + admin_cost + building_cost + education_cost + debt_interest
+    net_change = total_income - total_expense
+
+    return {
+        "income": round(total_income, 1),
+        "expense": round(total_expense, 1),
+        "delta": round(net_change, 1),
+        "income_items": [
+            ("Thuế GDP nội địa", round(tax_from_gdp * diff_mult, 1)),
+            ("Thuế Quý tộc & Tư sản", round(pop_tax * diff_mult, 1)),
+            ("Thương mại & Công trình", round(trade_inc * diff_mult, 1)),
+            ("Cống phẩm Chư hầu", round(vassal_inc * diff_mult, 1)),
+            ("Thưởng Chủ Khối Liên minh", round(bloc_inc * diff_mult, 1)),
+            ("Thưởng Hạng #1 Hàng hóa", round(top1_inc * diff_mult, 1)),
+            ("Dự án Quốc gia", round(proj_inc * diff_mult, 1)),
+        ],
+        "expense_items": [
+            (f"Nuôi quân ({army_k:.0f}k" + (" · Chiến tranh)" if war_mult > 1 else ")"), round(army_cost, 1)),
+            ("Bảo trì Công trình", round(building_cost, 1)),
+            ("Bộ máy Hành chính", round(admin_cost, 1)),
+            ("Giáo dục & Trường học", round(education_cost, 1)),
+            ("Lãi suất Nợ công (Kho bạc âm)", round(debt_interest, 1)),
+            ("Duy trì Khai phá (trừ riêng)", round(colony_cost_est, 1)),
+        ],
+    }
 
 
 def calculate_tax_income(country):
-    """Tính thu thuế hàng tháng"""
-    # Thuế dựa trên GDP và thuế suất (Tăng hệ số từ 0.1 lên 1.5 để tăng nguồn thu thực tế)
-    tax_from_gdp = country.gdp * country.tax_rate * 1.5
-    
-    # Thuế từ dân số giàu
-    pop_tax = 0
-    if hasattr(country, 'pops'):
-        for pop in country.pops:
-            if pop.type in ['aristocrats', 'capitalists']:
-                pop_tax += pop.size * country.tax_rate * 0.5
-    
-    total_tax = tax_from_gdp + pop_tax
-    
-    # Project bonuses
-    if hasattr(country, 'completed_projects'):
-        if "agricultural_mechanization" in country.completed_projects:
-            total_tax *= 1.05 # +5% tax efficiency
-        if "suez_canal" in country.completed_projects:
-            total_tax += 300.0 # Suez/Panama Canal toll (+300 gold monthly)
-            
-    return total_tax
+    return calculate_budget_breakdown(country)["income"]
 
 
 def calculate_expenses(country, game_state=None):
-    """Tính chi tiêu hàng tháng"""
-    # Chi phí quân đội (Giảm hệ số từ 5 xuống 0.4 để giảm áp lực chi tiêu quân sự quá cao)
-    army_cost = country.army_size * 0.4
-    
-    # Chi phí hành chính (Giảm hệ số từ 2 xuống 0.4)
-    admin_cost = len(country.states) * 0.4 if hasattr(country, 'states') else 2.0
-    
-    # Chi phí duy trì công trình
-    building_cost = 0
-    if hasattr(country, 'states'):
-        for state in country.states.values():
-            building_cost += sum(b.upkeep for b in state.buildings)
-    
-    # Chi phí giáo dục (Giảm hệ số từ 20 xuống 5)
-    education_cost = country.literacy * 5
-    
-    return army_cost + admin_cost + building_cost + education_cost
+    return calculate_budget_breakdown(country, game_state)["expense"]
 
 
 def update_population_growth(country, game_state=None):
     """Cập nhật tăng trưởng dân số"""
-    # Tăng trưởng cơ bản tùy thuộc vào thời đại
     growth_rate = BASE_POP_GROWTH
     if game_state:
         age = getattr(game_state, "current_age", "Age of Industrialisation")
         if age == "Age of Revolution":
-            growth_rate = 0.001     # +0.1% mỗi tháng
+            growth_rate = 0.001
         elif age == "Age of Industrialisation":
-            growth_rate = 0.0015    # +0.15% mỗi tháng
+            growth_rate = 0.0015
         elif age == "Age of Imperialism":
-            growth_rate = 0.002     # +0.2% mỗi tháng
+            growth_rate = 0.002
 
-    # Bonus từ lương thực
     if hasattr(country, 'production') and country.production.get('grain', 0) > 0:
         growth_rate += 0.0005
-    
-    # Bonus từ y tế (nếu có công nghệ)
     if 'medicine' in country.technologies:
         growth_rate += 0.0005
-        
-    # Project: agricultural mechanization (+0.05% pop growth monthly)
     if hasattr(country, 'completed_projects') and "agricultural_mechanization" in country.completed_projects:
         growth_rate += 0.0005
-    
-    # Phạt từ chiến tranh
     if country.at_war_with:
         growth_rate -= 0.0002
-    
-    country.population *= (1 + growth_rate)
-    
-    # Giới hạn dân số tối thiểu
-    country.population = max(0.1, country.population)
 
+    # Thưởng hạng #1 Lúa mì / Cá tươi
+    if game_state is not None:
+        for g_key, _ in get_country_top1_goods(country.tag, game_state):
+            eff = COMMODITY_LEADER_BONUSES.get(g_key, (None, 0, "", {}))[3]
+            growth_rate += eff.get("pop_growth", 0.0)
+
+    country.population *= (1 + growth_rate)
+    country.population = max(0.1, country.population)
 
 
 def update_market_prices(market, countries):
     """Cập nhật giá thị trường dựa trên cung cầu"""
     if not market:
         return
-    
-    # Reset supply/demand
     for good in market.prices:
         market.supply[good] = max(100, market.supply[good] * 0.8)
         market.demand[good] = max(100, market.demand[good] * 0.8)
-    
-    # Tích lũy từ các quốc gia
+
     for country in countries.values():
         if hasattr(country, 'production'):
             for good, amount in country.production.items():
                 market.supply[good] = market.supply.get(good, 0) + amount
-        
         if hasattr(country, 'consumption'):
             for good, amount in country.consumption.items():
                 market.demand[good] = market.demand.get(good, 0) + amount
-    
-    # Cập nhật giá theo công thức: giá mới = giá cũ * (cầu/cung)
+
     for good in market.prices:
         supply = max(market.supply.get(good, 100), 1)
         demand = max(market.demand.get(good, 100), 1)
         ratio = demand / supply
-        
-        # Giá dao động từ 0.5x đến 2x base price
         base = market.BASE_PRICES.get(good, 10)
         target_price = base * (0.5 + ratio * 0.5)
         target_price = max(base * 0.3, min(base * 3, target_price))
-        
-        # Điều chỉnh dần (tránh biến động đột ngột)
         market.prices[good] = market.prices[good] * 0.7 + target_price * 0.3
 
 
 def monthly_economy_tick(countries, market, player_tag=None, game_state=None):
-    """
-    Xử lý kinh tế hàng tháng cho tất cả các nước
-    
-    Returns:
-        dict: Báo cáo kinh tế cho từng quốc gia
-    """
+    """Xử lý kinh tế hàng tháng + Bảng xếp hạng Hàng hóa + Thưởng Hạng #1 + Phân tích Thu/Chi."""
+    # 0. Cập nhật sản lượng 21 mặt hàng & BXH sản xuất thế giới
+    for country in countries.values():
+        _populate_country_production(country)
+    rankings = compute_commodity_rankings(countries)
+    if game_state is not None:
+        game_state.commodity_rankings = rankings
+
     reports = {}
-    
     for tag, country in countries.items():
         from engine.projects import ensure_project_attrs
         ensure_project_attrs(country)
-        
-        # Project: Education Reform (+0.05% monthly literacy growth)
+
         if hasattr(country, 'completed_projects') and "education_reform" in country.completed_projects:
             country.literacy = min(0.95, country.literacy + 0.0005)
 
         # 1. Cập nhật GDP
         old_gdp = country.gdp
         country.gdp = calculate_country_gdp(country)
-        
-        # 2. Tính thu nhập và chi phí
-        income = calculate_tax_income(country)
-        
-        # Áp dụng bổ trợ độ khó cho thuế suất
-        difficulty = getattr(game_state, 'difficulty', 'normal')
-        if tag == player_tag:
-            if difficulty == 'easy':
-                income *= 1.2
-            elif difficulty == 'hard':
-                income *= 0.8
-        else:
-            if difficulty == 'hard':
-                income *= 1.2
-            elif difficulty == 'easy':
-                income *= 0.9
 
-        expense = calculate_expenses(country)
-        net_change = income - expense
-        
-        # 3. Cập nhật ngân khố
-        country.treasury += net_change
-        
-        # 4. Cập nhật tăng trưởng dân số
+        # 2. Tính bảng Thu/Chi chi tiết & cập nhật Kho bạc
+        bd = calculate_budget_breakdown(country, game_state=game_state, player_tag=player_tag)
+        country.treasury += bd["delta"]
+
+        # 3. Áp dụng thưởng Chủ Khối Liên minh & Hạng #1 Hàng hóa (Uy tín, Quân, Nghiên cứu, Học thức)
+        bloc_b = compute_bloc_bonuses(country, game_state)
+        if bloc_b["is_leader"]:
+            country.prestige += bloc_b["prestige_bonus"]
+
+        if game_state is not None:
+            for g_key, _ in get_country_top1_goods(tag, game_state):
+                g_meta = COMMODITY_LEADER_BONUSES.get(g_key)
+                if g_meta:
+                    country.prestige += g_meta[1] * 0.15  # Uy tín tăng mỗi tháng
+                    eff = g_meta[3]
+                    if "gdp_mult" in eff:
+                        country.gdp = round(country.gdp * eff["gdp_mult"], 1)
+                    if "research" in eff:
+                        country.research_points = getattr(country, "research_points", 0.0) + eff["research"]
+                    if "army" in eff:
+                        country.army_size += int(eff["army"] * 0.25)
+                    if "literacy" in eff:
+                        country.literacy = min(0.99, country.literacy + eff["literacy"])
+
+        # 4. Tăng trưởng dân số & hiệu ứng công trình hàng tháng
         update_population_growth(country, game_state)
-        
-        # 5. Tự động điều chỉnh thuế suất AI (nếu là AI và treasury thấp)
-        if tag != player_tag and country.treasury < 50 and country.tax_rate < 0.25:
-            country.tax_rate = min(0.3, country.tax_rate + 0.01)
-        elif tag != player_tag and country.treasury > 500 and country.tax_rate > 0.1:
-            country.tax_rate = max(0.05, country.tax_rate - 0.005)
-        
-        # 6. Lưu báo cáo
-        reports[tag] = {
-            "income": income,
-            "expense": expense,
-            "delta": net_change,
-            "old_gdp": old_gdp,
-            "new_gdp": country.gdp
-        }
-        
-        # 7. Cập nhật production từ buildings nếu có
         if hasattr(country, 'states'):
-            country.production = {}
             for state in country.states.values():
-                for building in state.buildings:
-                    if building.type == "farm" or building.type == "rye_farm":
-                        country.production['grain'] = country.production.get('grain', 0) + building.production
-                        country.production['fruit'] = country.production.get('fruit', 0) + building.production * 0.2
-                    elif building.type == "livestock_ranches":
-                        country.production['grain'] = country.production.get('grain', 0) + building.production * 0.5
-                        country.production['fruit'] = country.production.get('fruit', 0) + building.production * 0.5
-                    elif building.type == "cotton_plantation":
-                        country.production['fabric'] = country.production.get('fabric', 0) + building.production
-                    elif building.type == "vineyard":
-                        country.production['fruit'] = country.production.get('fruit', 0) + building.production * 1.5
-                    elif building.type == "mine" or building.type == "coal_mine":
-                        country.production['coal'] = country.production.get('coal', 0) + building.production
-                    elif building.type == "iron_mine":
-                        country.production['iron'] = country.production.get('iron', 0) + building.production
-                    elif building.type == "logging_camp":
-                        country.production['fabric'] = country.production.get('fabric', 0) + building.production * 0.5
-                    elif building.type == "factory" or building.type == "food_industry":
-                        country.production['grain'] = country.production.get('grain', 0) + building.production * 0.5
-                        country.production['fruit'] = country.production.get('fruit', 0) + building.production * 0.5
-                    elif building.type == "textile_mill":
-                        country.production['clothes'] = country.production.get('clothes', 0) + building.production * 0.8
-                        country.production['fabric'] = country.production.get('fabric', 0) + building.production * 0.2
-                    elif building.type == "steel_mill":
-                        country.production['iron'] = country.production.get('iron', 0) + building.production * 0.4
-                        country.production['coal'] = country.production.get('coal', 0) + building.production * 0.2
-                    elif building.type == "arms_industry":
-                        country.production['clothes'] = country.production.get('clothes', 0) + building.production * 0.3
-                    elif building.type == "university":
+                for building in getattr(state, "buildings", []):
+                    if building.type == "university":
                         country.literacy = min(0.95, country.literacy + 0.001 * building.level)
+                    elif building.type == "school":
+                        country.literacy = min(0.95, country.literacy + 0.0005 * building.level)
                     elif building.type == "barracks":
-                        country.army_size += 1 * building.level
+                        country.army_size += 120 * building.level
                     elif building.type == "port":
                         country.prestige += 0.05 * building.level
                     elif building.type == "railway":
                         country.prestige += 0.1 * building.level
                     elif building.type == "skyscraper":
                         country.prestige += 0.2 * building.level
-    
-    # Cập nhật thị trường toàn cầu
+
+        # 5. AI điều chỉnh thuế
+        if tag != player_tag and country.treasury < 50 and country.tax_rate < 0.25:
+            country.tax_rate = min(0.3, country.tax_rate + 0.01)
+        elif tag != player_tag and country.treasury > 500 and country.tax_rate > 0.1:
+            country.tax_rate = max(0.05, country.tax_rate - 0.005)
+
+        reports[tag] = {
+            "income": bd["income"],
+            "expense": bd["expense"],
+            "delta": bd["delta"],
+            "old_gdp": old_gdp,
+            "new_gdp": country.gdp,
+            "income_items": bd["income_items"],
+            "expense_items": bd["expense_items"],
+        }
+
     update_market_prices(market, countries)
-    
     return reports
 
 
@@ -306,7 +502,23 @@ def init_countries(countries_data, countries_full):
             country.treasury   = h.get("treasury", 100.0)
             country.prestige   = h.get("prestige", 20.0)
             country.literacy   = h.get("literacy", 0.25)
+            
+            # Wiki details
+            country.wiki_name = h.get("wiki_name", country.tag)
+            country.country_tier = h.get("country_tier", "City-State")
+            country.capital = h.get("capital", "Không rõ")
+            country.cultures = h.get("cultures", "Không rõ")
+            country.state_religion = h.get("state_religion", "Không rõ")
+            country.exists_1836 = h.get("exists_1836", True)
         else:
+            # Defaults
+            country.wiki_name = country.tag
+            country.country_tier = "City-State"
+            country.capital = "Không rõ"
+            country.cultures = "Không rõ"
+            country.state_religion = "Không rõ"
+            country.exists_1836 = True
+            
             # Giá trị mặc định ngẫu nhiên theo loại quốc gia
             rng = random.Random(hash(tag) % (2**31))
             if country_type in ("decentralized", "unrecognized"):
@@ -330,7 +542,56 @@ def init_countries(countries_data, countries_full):
                 country.treasury   = rng.uniform(50, 250)
                 country.prestige   = rng.uniform(10, 40)
                 country.literacy   = rng.uniform(0.15, 0.50)
+        # Generate starting Pops based on total population size (in millions)
+        from models.pop import Pop
+        total_pop_count = int(country.population * 1000000)
+        if country_type == "decentralized":
+            ratios = {
+                "farmers": 0.85, "laborers": 0.08, "clergymen": 0.05,
+                "aristocrats": 0.02, "officers": 0.0, "bureaucrats": 0.0,
+                "machinists": 0.0, "clerks": 0.0, "slaves": 0.0
+            }
+        elif country_type == "unrecognized":
+            ratios = {
+                "farmers": 0.80, "laborers": 0.10, "clergymen": 0.06,
+                "aristocrats": 0.03, "officers": 0.01, "bureaucrats": 0.0,
+                "machinists": 0.0, "clerks": 0.0, "slaves": 0.0
+            }
+        else: # recognized/colonial
+            ratios = {
+                "farmers": 0.65, "laborers": 0.18, "clergymen": 0.05,
+                "aristocrats": 0.03, "officers": 0.02, "bureaucrats": 0.03,
+                "machinists": 0.02, "clerks": 0.02, "slaves": 0.0
+            }
         
+        country.pops = []
+        for ptype, ratio in ratios.items():
+            size = int(total_pop_count * ratio)
+            if size > 0:
+                p = Pop(ptype, size, culture="Local", religion="Local", province_id=0)
+                country.pops.append(p)
+                
         countries[tag] = country
+        
+    starting_subjects = {
+        "GBR": ["AST", "NSW", "WAS", "SAS", "TAS", "CEY", "BCE", "CAN", "HBC", "QUE", "ONT", "NBS", "NVS", "ORG", "MKT", "BIC"],
+        "BIC": [
+            "AWA", "HYD", "MYS", "NAG", "TRA", "COC", "BAS", "GWA", "IND", "BHO",
+            "BUN", "BAG", "JHN", "SUR", "JAS", "JAI", "BIK", "ALW", "MEW", "JOD",
+            "KOT", "BER", "JUN", "NAW", "IDA", "DHA", "KUT", "BHV", "PLP", "MYB",
+            "PTN", "NAR", "JEY", "KNO", "KHP", "SAT", "PUD", "PTA", "GAR", "BHW", "MUG",
+        ],
+        "CHI": ["TIB", "KOR"],
+        "SIA": ["CMI", "CHP"],
+        "FRA": ["ALD"],
+        "SPA": ["CUB", "PHI"],
+        "NET": ["DEI"],
+        "USA": ["ITR"],
+    }
+    for overlord, subjs in starting_subjects.items():
+        if overlord in countries:
+            for s in subjs:
+                if s in countries:
+                    countries[overlord].subjects.add(s)
     
     return countries

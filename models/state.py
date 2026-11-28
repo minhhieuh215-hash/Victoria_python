@@ -20,17 +20,38 @@ class Building:
         "coal_mine":         {"production": 12, "cost": 100, "upkeep_ratio": 0.02},
         "iron_mine":         {"production": 12, "cost": 100, "upkeep_ratio": 0.02},
         "logging_camp":      {"production": 10, "cost": 80,  "upkeep_ratio": 0.02},
+        "gold_mine":         {"production": 24, "cost": 150, "upkeep_ratio": 0.02},
+        "oil_extraction":    {"production": 20, "cost": 200, "upkeep_ratio": 0.02},
+        "lead_mine":         {"production": 12, "cost": 100, "upkeep_ratio": 0.02},
+        "sulfur_mine":       {"production": 12, "cost": 100, "upkeep_ratio": 0.02},
+        "rubber_plantation": {"production": 10, "cost": 60,  "upkeep_ratio": 0.02},
+        "opium_plantation":  {"production": 10, "cost": 60,  "upkeep_ratio": 0.02},
+        "coffee_plantation": {"production": 8,  "cost": 60,  "upkeep_ratio": 0.02},
+        "tea_plantation":    {"production": 8,  "cost": 60,  "upkeep_ratio": 0.02},
         
         "food_industry":     {"production": 18, "cost": 200, "upkeep_ratio": 0.02},
         "textile_mill":      {"production": 18, "cost": 200, "upkeep_ratio": 0.02},
         "steel_mill":        {"production": 24, "cost": 250, "upkeep_ratio": 0.02},
         "arms_industry":     {"production": 20, "cost": 250, "upkeep_ratio": 0.02},
         
-        "barracks":          {"production": 0,  "cost": 150, "upkeep_ratio": 0.02},
-        "university":        {"production": 0,  "cost": 300, "upkeep_ratio": 0.02},
-        "port":              {"production": 0,  "cost": 150, "upkeep_ratio": 0.02},
-        "railway":           {"production": 0,  "cost": 200, "upkeep_ratio": 0.02},
-        "skyscraper":        {"production": 0,  "cost": 500, "upkeep_ratio": 0.02},
+        "barracks":          {"production": 0,  "cost": 140, "upkeep_ratio": 0.02},
+        "university":        {"production": 0,  "cost": 280, "upkeep_ratio": 0.02},
+        "port":              {"production": 12, "cost": 150, "upkeep_ratio": 0.02},
+        "railway":           {"production": 15, "cost": 200, "upkeep_ratio": 0.02},
+        "skyscraper":        {"production": 35, "cost": 480, "upkeep_ratio": 0.02},
+
+        # AoH3-style expanded buildings
+        "local_market":      {"production": 16, "cost": 110, "upkeep_ratio": 0.015},
+        "bank":              {"production": 26, "cost": 220, "upkeep_ratio": 0.02},
+        "chemical_plant":    {"production": 30, "cost": 260, "upkeep_ratio": 0.02},
+        "power_plant":       {"production": 38, "cost": 320, "upkeep_ratio": 0.025},
+        "fort":              {"production": 0,  "cost": 180, "upkeep_ratio": 0.02},
+        "military_academy":  {"production": 0,  "cost": 280, "upkeep_ratio": 0.025},
+        "supply_depot":      {"production": 4,  "cost": 160, "upkeep_ratio": 0.015},
+        "shipyard":          {"production": 15, "cost": 220, "upkeep_ratio": 0.02},
+        "school":            {"production": 0,  "cost": 120, "upkeep_ratio": 0.015},
+        "hospital":          {"production": 0,  "cost": 180, "upkeep_ratio": 0.02},
+        "admin_office":      {"production": 18, "cost": 160, "upkeep_ratio": 0.015},
     }
 
     def __init__(self, name, btype, level=1, state_name=""):
@@ -54,13 +75,21 @@ class Building:
 
     @property
     def effect(self):
-        if self.type == "university": return {"literacy":          0.005 * self.level}
-        if self.type == "barracks":   return {"army":              2     * self.level}
-        if self.type in ("farm", "rye_farm", "livestock_ranches", "cotton_plantation", "vineyard"):
+        if self.type == "university":       return {"literacy":          0.008 * self.level}
+        if self.type == "school":           return {"literacy":          0.004 * self.level}
+        if self.type == "barracks":         return {"army":              3     * self.level}
+        if self.type == "military_academy": return {"army":              4     * self.level, "prestige": 5 * self.level}
+        if self.type == "supply_depot":     return {"army":              1.5   * self.level}
+        if self.type == "hospital":         return {"population_growth": 0.0025 * self.level}
+        if self.type in ("farm", "rye_farm", "livestock_ranches", "cotton_plantation", "vineyard", "opium_plantation", "coffee_plantation", "tea_plantation", "rubber_plantation"):
             return {"population_growth": 0.001 * self.level}
-        if self.type == "port":       return {"prestige":          5     * self.level}
-        if self.type == "railway":    return {"prestige":          10    * self.level}
-        if self.type == "skyscraper": return {"prestige":          20    * self.level}
+        if self.type in ("port", "gold_mine", "oil_extraction"):
+            return {"prestige": 5 * self.level}
+        if self.type in ("railway", "bank"):
+            return {"prestige": 10 * self.level}
+        if self.type in ("shipyard", "power_plant"):
+            return {"prestige": 12 * self.level}
+        if self.type == "skyscraper":       return {"prestige":          25    * self.level}
         return {}
 
 
@@ -73,6 +102,12 @@ class State:
         self.buildings  = []       # list of Building objects
         self.population = 0
         self.gdp        = 0
+        self.arable_land = 0
+        self.capped_resources = {}
+        self.core_owners = set()          # Tập các TAG coi bang này là Lãnh thổ Lõi (Core)
+        self.assimilating = False         # Đang tiến hành Đồng hóa (Incorporating)
+        self.assimilation_progress = 0    # 0..100%
+        self.happiness = 72.0             # 0..100% Hạnh phúc dân cư trong bang
 
     def add_building(self, btype, level=1) -> Building:
         """Thêm công trình vào bang hoặc tăng cấp độ nếu đã tồn tại"""

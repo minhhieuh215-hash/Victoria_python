@@ -98,7 +98,7 @@ NAME_OVERRIDES = {
     "KHI": "Khiva",
     "NEJ": "Nejd",
     "OMA": "Oman",
-    "SIK": "Sikh Empire",
+    "SIK": "Sikkim",
     "YEM": "Yemen",
     "HAD": "Hadhramaut",
     "KUW": "Kuwait",
@@ -508,12 +508,36 @@ def _load_json_names(base_dir: str) -> dict:
     return {}
 
 
+def _load_compiled_localization_names(base_dir: str) -> dict:
+    """Nap ten quoc gia lich su chinh xac tu data/compiled_localization.json (tranh trung ten Laos/Rajputana/Gujarat)."""
+    path = os.path.join(base_dir, "data", "compiled_localization.json")
+    if not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            loc = json.load(f)
+        if not isinstance(loc, dict):
+            return {}
+        out = {}
+        for k, v in loc.items():
+            if len(k) == 3 and k.isupper() and k.isalnum() and isinstance(v, str) and v.strip():
+                # Bo cac chuoi co ma formatting $[...]$
+                clean = v.strip()
+                if "$" not in clean and "#" not in clean and len(clean) <= 42:
+                    out[k] = clean
+        return out
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
 def load_country_display_names(base_dir=None) -> dict:
     if base_dir is None:
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     folder = os.path.join(base_dir, "data", "common", "country_definitions")
     parsed = _parse_definitions_folder(folder)
     names = dict(parsed)
+    # Official Victoria 3 localized tag names override generic capital fallbacks
+    names.update(_load_compiled_localization_names(base_dir))
     names.update(_load_json_names(base_dir))
     names.update(NAME_OVERRIDES)
     return names
@@ -525,7 +549,12 @@ def init_country_names(base_dir=None) -> dict:
     return COUNTRY_NAMES
 
 
+_CUSTOM_NAMES = {}
+
+
 def get_country_display_name(tag, default=None) -> str:
     if not tag:
         return default or "?"
+    if tag in _CUSTOM_NAMES:
+        return _CUSTOM_NAMES[tag]
     return COUNTRY_NAMES.get(tag) or (default if default is not None else tag)

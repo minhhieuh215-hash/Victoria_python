@@ -44,6 +44,21 @@ LOCALIZATION_DICT = {
 def load_all_localization():
     global LOCALIZATION_DICT
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    
+    # Ưu tiên load từ file compiled_localization.json để tăng tốc độ nạp game
+    json_path = os.path.join(base_dir, "data", "compiled_localization.json")
+    if os.path.exists(json_path):
+        try:
+            import json
+            with open(json_path, "r", encoding="utf-8") as f:
+                compiled_loc = json.load(f)
+            for k, v in compiled_loc.items():
+                if k not in LOCALIZATION_DICT:
+                    LOCALIZATION_DICT[k] = v
+            return
+        except Exception as e:
+            pass
+
     loc_dir = os.path.join(base_dir, "data", "localization", "english")
     if not os.path.exists(loc_dir):
         print(f"⚠️ Không tìm thấy thư mục localization: {loc_dir}")
@@ -440,8 +455,34 @@ def ensure_historical_events_loaded(game_state):
         return
     print("  -> Loading historical events...")
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    event_folder = os.path.join(base_dir, "data", "events")
-    game_state.historical_events = load_historical_events(event_folder)
+    
+    # Ưu tiên load từ file compiled_events.json đã được build sẵn để tăng tốc
+    json_path = os.path.join(base_dir, "data", "compiled_events.json")
+    loaded = False
+    
+    if os.path.exists(json_path):
+        try:
+            import json
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                
+            # Đảm bảo localization đã được nạp
+            load_all_localization()
+            
+            game_state.historical_events = {}
+            for ev_id, ev_data in data.items():
+                game_state.historical_events[ev_id] = HistoricalEvent(ev_id, ev_data)
+                
+            print(f"✅ Loaded {len(game_state.historical_events)} historical events from compiled_events.json")
+            loaded = True
+        except Exception as e:
+            print(f"⚠️ Error loading compiled_events.json: {e}. Falling back to parsing raw files...")
+            
+    if not loaded:
+        event_folder = os.path.join(base_dir, "data", "events")
+        load_all_localization()
+        game_state.historical_events = load_historical_events(event_folder)
+        
     game_state._historical_events_loaded = True
 
 
@@ -658,10 +699,15 @@ def apply_event_effect(effect: dict, country, game_state) -> str:
 def check_events(country, game_state) -> Optional[dict]:
     """
     Kiểm tra và trả về event ngẫu nhiên hoặc lịch sử.
-    Xác suất 20% mỗi tháng.
+    Có thời gian hồi 6 lượt & xác suất 7% để game chạy mượt, không spam popup.
     """
-    if random.random() > 0.2:
+    cd = getattr(game_state, "_event_cooldown", 0)
+    if cd > 0:
+        game_state._event_cooldown = cd - 1
         return None
+    if random.random() > 0.07:
+        return None
+    game_state._event_cooldown = 6
     
     ensure_historical_events_loaded(game_state)
     

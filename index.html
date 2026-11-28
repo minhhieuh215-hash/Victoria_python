@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victoria — Simple Engine</title>
+    <link rel="stylesheet" href="style.css?v=5">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOADING SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="loading-screen" class="screen-overlay">
+    <div class="loading-box">
+        <div class="loading-crest">⚜</div>
+        <h1 class="loading-title">VICTORIA</h1>
+        <p class="loading-subtitle">Simple Engine · Đang khởi động Python runtime...</p>
+        <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <p id="loading-status-text" class="loading-status">Đang tải...</p>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOBBY — CHỌN QUỐC GIA
+═══════════════════════════════════════════════════════════ -->
+<div id="lobby-screen" class="screen-overlay hidden">
+    <div class="lobby-card">
+
+        <div class="lobby-header">
+            <div class="lobby-crest">⚜</div>
+            <div>
+                <h1 class="lobby-title">VICTORIA</h1>
+                <p class="lobby-subtitle">Simple Engine · Bắt đầu từ năm 1836</p>
+            </div>
+        </div>
+
+        <div class="lobby-body">
+            <!-- Danh sách quốc gia -->
+            <div class="lobby-left">
+                <div class="lobby-section-header">
+                    <span>Chọn Quốc Gia</span>
+                    <input id="lobby-search" type="text" placeholder="Tìm kiếm..." class="lobby-search">
+                </div>
+                <div class="lobby-filter-tabs">
+                    <button class="filter-tab active" data-filter="all">Tất cả</button>
+                    <button class="filter-tab" data-filter="recognized">Cường quốc</button>
+                    <button class="filter-tab" data-filter="decentralized">Phi tập trung</button>
+                </div>
+                <div id="country-list" class="country-list scrollable">
+                    <!-- Populated by JS -->
+                    <div class="country-list-loading">Đang tải danh sách quốc gia...</div>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="lobby-right">
+                <div id="lobby-preview" class="lobby-preview">
+                    <div class="preview-placeholder">← Chọn một quốc gia để xem thông tin</div>
+                </div>
+                <button id="start-game-btn" class="start-btn" disabled>
+                    ⚜ Khởi Đầu Triều Đại
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     GAME UI CHÍNH
+═══════════════════════════════════════════════════════════ -->
+<div id="game-ui" class="hidden">
+
+    <!-- TOP HUD -->
+    <header id="top-hud">
+        <div class="hud-left">
+            <div class="hud-flag-box">
+                <img id="player-flag" src="" alt="Flag">
+            </div>
+            <div class="hud-player-info">
+                <div id="player-name" class="hud-country-name">—</div>
+                <div id="player-rank" class="hud-rank">—</div>
+            </div>
+        </div>
+
+        <div class="hud-stats-center">
+            <div class="hud-stat" title="Kho bạc quốc gia">
+                <div class="hud-stat-icon">💰</div>
+                <div class="hud-stat-data">
+                    <div class="hud-stat-label">KHO BẠC</div>
+                    <div id="hud-treasury" class="hud-stat-value">—</div>
+                </div>
+            </div>
+            <div class="hud-stat" title="Tổng sản phẩm quốc nội">
+                <div class="hud-stat-icon">📈</div>
+                <div class="hud-stat-data">
+                    <div class="hud-stat-label">GDP</div>
+                    <div id="hud-gdp" class="hud-stat-value">—</div>
+                </div>
+            </div>
+            <div class="hud-stat" title="Dân số">
+                <div class="hud-stat-icon">👥</div>
+                <div class="hud-stat-data">
+                    <div class="hud-stat-label">DÂN SỐ</div>
+                    <div id="hud-pop" class="hud-stat-value">—</div>
+                </div>
+            </div>
+            <div class="hud-stat" title="Uy thế quốc tế">
+                <div class="hud-stat-icon">🏆</div>
+                <div class="hud-stat-data">
+                    <div class="hud-stat-label">UY THẾ</div>
+                    <div id="hud-prestige" class="hud-stat-value">—</div>
+                </div>
+            </div>
+            <div class="hud-stat" title="Quân đội">
+                <div class="hud-stat-icon">⚔️</div>
+                <div class="hud-stat-data">
+                    <div class="hud-stat-label">QUÂN ĐỘI</div>
+                    <div id="hud-army" class="hud-stat-value">—</div>
+                </div>
+            </div>
+            <div class="hud-stat" title="Tỷ lệ biết chữ">
+                <div class="hud-stat-icon">📚</div>
+                <div class="hud-stat-data">
+                    <div class="hud-stat-label">DÂN TRÍ</div>
+                    <div id="hud-literacy" class="hud-stat-value">—</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hud-right">
+            <div id="hud-age" class="hud-age-badge">Kỷ nguyên Công nghiệp</div>
+            <div id="game-date" class="hud-date">Jan 1836</div>
+            <div class="hud-speed-row">
+                <button id="map-mode-pol" class="map-mode-btn active" title="Chính trị (1)">POL</button>
+                <button id="map-mode-epi" class="map-mode-btn" title="Dịch bệnh (3)">EPI</button>
+                <button id="map-mode-war" class="map-mode-btn" title="Chiến sự">WAR</button>
+            </div>
+            <div class="hud-speed-row">
+                <button id="speed-pause" class="speed-btn" title="Dừng (Space)">⏸</button>
+                <button id="speed-1" class="speed-btn active" title="Tốc độ 1">①</button>
+                <button id="speed-2" class="speed-btn" title="Tốc độ 2">②</button>
+                <button id="speed-3" class="speed-btn" title="Tốc độ 3">③</button>
+                <button id="next-turn-btn" class="speed-btn next-btn" title="Lượt kế (Space)">⏭</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LEFT SIDEBAR -->
+    <nav id="left-sidebar">
+        <div class="sidebar-emblem">V3</div>
+        <div class="sidebar-tabs">
+            <button class="tab-btn" data-panel="politics-panel" title="Chính trị (P)">🏛<span>Chính Trị</span></button>
+            <button class="tab-btn" data-panel="build-panel"    title="Xây dựng (B)">🏗<span>Xây Dựng</span></button>
+            <button class="tab-btn" data-panel="diplo-panel"    title="Ngoại giao (V)">🤝<span>Ngoại Giao</span></button>
+            <button class="tab-btn" data-panel="war-panel"      title="Quân sự (W)">⚔<span>Quân Sự</span></button>
+            <button class="tab-btn" data-panel="projects-panel" title="Dự án (F)">🚀<span>Dự Án</span></button>
+            <button class="tab-btn" data-panel="ranking-panel"  title="Bảng xếp hạng (R)">📊<span>Xếp Hạng</span></button>
+            <button class="tab-btn" data-panel="saveload-panel" title="Lưu/Tải">💾<span>Lưu/Tải</span></button>
+        </div>
+        <button class="sidebar-help-btn" id="help-btn" title="Phím tắt">?</button>
+    </nav>
+
+    <!-- DRAWERS -->
+    <div id="side-drawers">
+
+        <!-- Politics -->
+        <div id="politics-panel" class="drawer-panel">
+            <div class="panel-header">
+                <h2>Chính Trị Quốc Gia</h2>
+                <button class="close-panel-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <div class="info-row">
+                    <span class="info-label">Thể chế:</span>
+                    <span id="pol-regime" class="info-value gold">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Thủ đô:</span>
+                    <span id="pol-capital" class="info-value">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Cấp bậc:</span>
+                    <span id="pol-tier" class="info-value">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Văn hóa:</span>
+                    <span id="pol-cultures" class="info-value">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Tôn giáo:</span>
+                    <span id="pol-religion" class="info-value">—</span>
+                </div>
+                <div class="info-row" id="enacting-law-row" style="display:none">
+                    <span class="info-label">Đang ban hành:</span>
+                    <span id="pol-enacting" class="info-value warning">—</span>
+                </div>
+                <div class="panel-section-title">Luật Hiện Hành</div>
+                <div id="laws-list-container" class="laws-list"></div>
+            </div>
+        </div>
+
+        <!-- Build -->
+        <div id="build-panel" class="drawer-panel">
+            <div class="panel-header">
+                <h2>Xây Dựng &amp; Kinh Tế</h2>
+                <button class="close-panel-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <div class="panel-section-title">Các Bang Trực Thuộc</div>
+                <div id="player-states-list" class="states-list"></div>
+            </div>
+        </div>
+
+        <!-- State Detail (sub-panel, shown when clicking a state) -->
+        <div id="state-detail-panel" class="drawer-panel sub-panel hidden">
+            <div class="panel-header">
+                <h2 id="state-detail-name">—</h2>
+                <button class="close-panel-btn" id="close-state-detail-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <div class="info-row">
+                    <span class="info-label">Dân số:</span>
+                    <span id="state-detail-pop" class="info-value">—</span>
+                </div>
+                <div class="panel-section-title">Tài Nguyên</div>
+                <div id="state-detail-resources" class="resource-pills"></div>
+                <div class="panel-section-title">Công Trình</div>
+                <div id="state-detail-buildings" class="building-list"></div>
+                <div class="panel-section-title">Xây Dựng Mới</div>
+                <div id="state-build-grid" class="build-grid">
+                    <button class="build-btn" data-btype="rye_farm">🌾 Nông Trại (£20)</button>
+                    <button class="build-btn" data-btype="wheat_farms">🌾 Lúa Mì (£20)</button>
+                    <button class="build-btn" data-btype="rice_farms">🍚 Lúa Gạo (£20)</button>
+                    <button class="build-btn" data-btype="livestock_ranches">🐄 Chăn Nuôi (£25)</button>
+                    <button class="build-btn" data-btype="logging_camp">🌲 Đốn Gỗ (£15)</button>
+                    <button class="build-btn" data-btype="mine">⛏ Mỏ Than (£30)</button>
+                    <button class="build-btn" data-btype="iron_mine">⚙ Mỏ Sắt (£35)</button>
+                    <button class="build-btn" data-btype="factory">🏭 Nhà Máy (£50)</button>
+                    <button class="build-btn" data-btype="textile_mill">🧵 Dệt May (£45)</button>
+                    <button class="build-btn" data-btype="steel_mill">⛓ Luyện Thép (£60)</button>
+                    <button class="build-btn" data-btype="arms_industry">🔫 Vũ Khí (£70)</button>
+                    <button class="build-btn" data-btype="university">🎓 Đại Học (£80)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diplomacy -->
+        <div id="diplo-panel" class="drawer-panel">
+            <div class="panel-header">
+                <h2>Ngoại Giao Toàn Cầu</h2>
+                <button class="close-panel-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <input type="text" id="diplo-search" placeholder="Tìm quốc gia..." class="search-input">
+                <div id="diplo-countries-list" class="diplo-list"></div>
+                <div id="diplo-detail" class="diplo-detail hidden">
+                    <div class="diplo-target-header">
+                        <img id="diplo-target-flag" src="" alt="">
+                        <div>
+                            <div id="diplo-target-name" class="diplo-target-name">—</div>
+                            <div id="diplo-target-type" class="diplo-target-type">—</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Quan hệ:</span>
+                        <span id="diplo-relation" class="info-value">0</span>
+                    </div>
+                    <div class="diplo-actions">
+                        <button id="diplo-improve-btn" class="action-btn">📈 Cải Thiện (+15)</button>
+                        <button id="diplo-damage-btn" class="action-btn danger">📉 Làm Xấu (-15)</button>
+                        <button id="diplo-war-btn" class="action-btn danger">⚔ Tuyên Chiến</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- War -->
+        <div id="war-panel" class="drawer-panel">
+            <div class="panel-header">
+                <h2>Chiến Tranh &amp; Quân Sự</h2>
+                <button class="close-panel-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <div class="mil-stats-grid">
+                    <div class="mil-stat-box">
+                        <div class="mil-stat-label">Quân Số</div>
+                        <div id="mil-army" class="mil-stat-value">0K</div>
+                    </div>
+                    <div class="mil-stat-box">
+                        <div class="mil-stat-label">Kho Bạc</div>
+                        <div id="mil-treasury" class="mil-stat-value">£0</div>
+                    </div>
+                </div>
+                <div class="mil-actions">
+                    <button id="conscript-btn" class="action-btn">🪖 Tuyển Quân (+10K · £50)</button>
+                    <button id="mobilize-btn" class="action-btn warning">⚡ Tổng Động Viên (+30K · £150)</button>
+                </div>
+                <div class="panel-section-title">Các Cuộc Chiến</div>
+                <div id="wars-list" class="wars-list">
+                    <div class="empty-msg">Thái bình thịnh trị.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- National Projects -->
+        <div id="projects-panel" class="drawer-panel">
+            <div class="panel-header">
+                <h2>Dự Án Quốc Gia</h2>
+                <button class="close-panel-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <div class="panel-section-title">Dự Án Hiện Tại</div>
+                <div id="active-project-card" class="active-project-box">
+                    <div class="empty-msg">Chưa có dự án nào đang chạy.</div>
+                </div>
+                <div class="panel-section-title">Có Thể Triển Khai</div>
+                <div id="available-projects-list" class="projects-list"></div>
+            </div>
+        </div>
+
+        <!-- Ranking -->
+        <div id="ranking-panel" class="drawer-panel">
+            <div class="panel-header">
+                <h2>Bảng Xếp Hạng Thế Giới</h2>
+                <button class="close-panel-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <div id="ranking-list" class="ranking-list"></div>
+            </div>
+        </div>
+
+        <!-- Save/Load -->
+        <div id="saveload-panel" class="drawer-panel">
+            <div class="panel-header">
+                <h2>Lưu &amp; Tải Game</h2>
+                <button class="close-panel-btn">✕</button>
+            </div>
+            <div class="panel-body scrollable">
+                <div class="saveload-new">
+                    <input type="text" id="save-name-input" placeholder="Tên bản lưu..." class="search-input">
+                    <button id="save-btn" class="action-btn">💾 Lưu Game</button>
+                </div>
+                <div class="panel-section-title">Bản Lưu</div>
+                <div id="saves-list" class="saves-list"></div>
+                <div class="saveload-footer">
+                    <button id="quit-to-lobby-btn" class="action-btn danger">🚪 Thoát về Lobby</button>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /side-drawers -->
+
+    <!-- MAP CANVAS -->
+    <div id="map-container">
+        <canvas id="mapCanvas"></canvas>
+        <div id="map-loading" class="map-loading hidden">
+            <div class="map-spinner"></div>
+            <span>Đang vẽ bản đồ...</span>
+        </div>
+        <div id="map-tooltip" class="map-tooltip hidden"></div>
+    </div>
+
+    <!-- RIGHT PANEL: Province/State info on click -->
+    <div id="prov-info-panel" class="prov-info-panel hidden">
+        <div class="panel-header">
+            <h2 id="prov-info-state-name">—</h2>
+            <button id="close-prov-info" class="close-panel-btn">✕</button>
+        </div>
+        <div class="panel-body">
+            <div class="state-owner-row">
+                <img id="prov-info-flag" src="" alt="">
+                <div>
+                    <div class="info-label">Chủ quyền</div>
+                    <div id="prov-info-owner" class="info-value gold">—</div>
+                </div>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Dân số:</span>
+                <span id="prov-info-pop" class="info-value">—</span>
+            </div>
+            <div class="panel-section-title">Tài Nguyên</div>
+            <div id="prov-info-resources" class="resource-pills"></div>
+            
+            <div id="prov-info-diplo-section" class="hidden" style="margin-top: 20px; border-top: 1px solid var(--c-border); padding-top: 15px;">
+                <button id="prov-info-diplo-btn" class="action-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    💬 Ngoại Giao &amp; Tuyên Chiến
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /game-ui -->
+
+<!-- ══════════════════════════════════════════════════════════
+     EVENT MODAL
+═══════════════════════════════════════════════════════════ -->
+<div id="event-modal" class="screen-overlay hidden">
+    <div class="event-card">
+        <div id="event-type-badge" class="event-type-badge">BIẾN CỐ LỊCH SỬ</div>
+        <h2 id="event-title" class="event-title">—</h2>
+        <p id="event-desc" class="event-desc">—</p>
+        <div id="event-options" class="event-options"></div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     HELP MODAL (HƯỚNG DẪN & PHÍM TẮT)
+═══════════════════════════════════════════════════════════ -->
+<div id="help-modal" class="screen-overlay hidden">
+    <div class="help-card">
+        <button id="close-help-btn" class="close-panel-btn" style="position:absolute;top:18px;right:22px;background:none;border:none;font-size:1.25rem;color:var(--c-gold);cursor:pointer">✕</button>
+        <h2 class="help-title" style="text-align:center;margin-top:10px;margin-bottom:20px;font-size:1.4rem;letter-spacing:0.1rem">⚜ CẨM NANG HOÀNG ĐẾ ⚜</h2>
+        
+        <!-- Navigation Tabs inside Help Modal -->
+        <div class="help-tabs">
+            <button class="help-tab active" data-tab="help-guide-tab">Cách Chơi</button>
+            <button class="help-tab" data-tab="help-shortcuts-tab">Phím Tắt</button>
+        </div>
+
+        <!-- Tab Content 1: Guide -->
+        <div id="help-guide-tab" class="help-tab-content scrollable">
+            <div class="help-section">
+                <h3>💰 1. Quản Lý Kho Bạc & Thuế</h3>
+                <p>Kho bạc là huyết mạch quốc gia. Thuế thu từ dân số sẽ tự động bổ sung vào Kho bạc mỗi lượt. Hãy giữ số dư dương (thu nhập lớn hơn chi tiêu) để tránh phá sản.</p>
+            </div>
+            <div class="help-section">
+                <h3>📈 2. Phát Triển Kinh Tế (GDP) & Xây Dựng</h3>
+                <p>Nhấp vào các bang hoặc mở <strong>Bảng Xây Dựng (B)</strong> để đầu tư xây dựng các trang trại lúa mì/lúa mạch, mỏ quặng mỏ than, và các nhà máy dệt, nhà máy thép tại lãnh thổ của bạn. Xây dựng sẽ tiêu tốn ngân khố nhưng giúp tăng mạnh GDP, gia tăng uy thế quốc tế và thúc đẩy tăng trưởng dân số.</p>
+            </div>
+            <div class="help-section">
+                <h3>⚖️ 3. Chính Trị & Luật Pháp</h3>
+                <p>Truy cập <strong>Bảng Chính Trị (P)</strong> để biểu quyết các bộ luật mới (như mở rộng Quyền Bầu Cử, Tự Do Tín Ngưỡng, Bảo Hộ Thương Mại). Mỗi đạo luật cần 6 lượt để thông qua và sẽ thay đổi cán cân phát triển của quốc gia.</p>
+            </div>
+            <div class="help-section">
+                <h3>⚔️ 4. Quân Sự & Ngoại Giao</h3>
+                <p>Nếu muốn tuyên chiến với quốc gia khác, hãy vào <strong>Bảng Ngoại Giao (V)</strong>, chọn quốc gia mục tiêu và tuyên chiến. Hãy đảm bảo xây dựng nhiều Doanh trại (Barracks) hoặc nhấp vào nút **Trưng Binh (Conscript)** để gia tăng quy mô quân đội trước khi nổ ra các trận chiến.</p>
+            </div>
+            <div class="help-section">
+                <h3>🌟 5. Tài Nguyên Đặc Biệt & Uy Thế</h3>
+                <p>Mục tiêu tối thượng là đưa quốc gia thăng hạng trên **Bảng Xếp Hạng Uy Thế (R)** để trở thành Cường Quốc số 1 thế giới. Hãy chú ý khai phá các tài nguyên đặc biệt như Vàng, Dầu mỏ, Cao su vốn tự động xuất hiện ở các khu vực địa lý phù hợp sau các mốc thời gian lịch sử (Vàng từ 1845, Dầu mỏ từ 1860, Cao su từ 1875).</p>
+            </div>
+        </div>
+
+        <!-- Tab Content 2: Shortcuts -->
+        <div id="help-shortcuts-tab" class="help-tab-content hidden">
+            <div class="help-grid">
+                <div class="help-row"><kbd>Space</kbd><span>Dừng / Chạy</span></div>
+                <div class="help-row"><kbd>1</kbd><span>Bản đồ Chính trị</span></div>
+                <div class="help-row"><kbd>3</kbd><span>Bản đồ Dịch bệnh</span></div>
+                <div class="help-row"><kbd>P</kbd><span>Panel Chính trị</span></div>
+                <div class="help-row"><kbd>B</kbd><span>Panel Xây dựng</span></div>
+                <div class="help-row"><kbd>V</kbd><span>Panel Ngoại giao</span></div>
+                <div class="help-row"><kbd>W</kbd><span>Panel Quân sự</span></div>
+                <div class="help-row"><kbd>F</kbd><span>Panel Dự án</span></div>
+                <div class="help-row"><kbd>R</kbd><span>Bảng xếp hạng</span></div>
+                <div class="help-row"><kbd>Kéo chuột</kbd><span>Di chuyển bản đồ</span></div>
+                <div class="help-row"><kbd>Scroll</kbd><span>Phóng to / Thu nhỏ</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- SCRIPTS -->
+<script src="js/pyodide_bridge.js?v=5"></script>
+<script src="js/map_renderer.js?v=5"></script>
+<script src="js/main.js?v=5"></script>
+</body>
+</html>

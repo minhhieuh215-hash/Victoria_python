@@ -1,0 +1,726 @@
+﻿tag,wiki_name,country_type_wiki,country_tier,capital,capital_region,cultures,state_religion,exists_1836
+ABK,Abkhazia,Recognized,Principality,Tiflis,Greater Persia,North Caucasian,Sunni,False
+ABS,Absaroka,Decentralized,Principality,Montana,Great Plains,Siouan,Animist,True
+ACE,Aceh,Unrecognized,Principality,Aceh,Indonesia,Sumatran,Sunni,True
+ACH,Acholi,Decentralized,Principality,Uganda,East Africa,"Luo, Lacustrine Bantu",Animist,True
+ADR,Adrar,Decentralized,Principality,Inner Mauritania,West Africa,Bidan,Sunni,True
+AFG,Afghanistan Expand,Unrecognized,Kingdom,Kabulistan,Greater Persia,"Pashtun, Tajik",Sunni,False
+AIN,Ainu Mosir,Decentralized,Principality,Yezo,Northeast Asia,Ainu,Animist,True
+AIT,Ait Abbas,Unrecognized,Principality,Constantine,North Africa,Amazigh,Sunni,True
+AJR,Ajuran,Decentralized,Principality,Kenya,East Africa,Somali,Sunni,True
+ALK,Alaska Expand,Company,Principality,Alaska,Pacific Coast,Russian,Orthodox,True
+ALA,Alba,Recognized,Kingdom,Highlands,Western Europe,Gael,Protestant,False
+ALB,Albania,Recognized,Principality,Albania,Balkans,Albanian,Sunni,False
+ALD,Algeria Expand,Unrecognized,Kingdom,Algiers,North Africa,"Maghrebi, Amazigh",Sunni,False
+ALI,Altai,Recognized,Principality,Altai,Siberia,Mongol,Gelugpa,False
+ALW,Alwar,Unrecognized,Principality,Rajputana,North India,Rajput,Hindu,True
+AMZ,Amazonia,Unrecognized,Kingdom,Amazonas,Brazil,Amazonian,Animist,False
+USA,America Expand,Recognized,Empire,District of Columbia,Atlantic Coast,"Yankee, Dixie",Protestant,True
+WTI,Anangu,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,True
+NAH,Anahuac,Unrecognized,Principality,México,Central America,"Nahua, Mixtec, Zapotec, Tarascan",Catholic,False
+ANL,Andalusia,Recognized,Principality,Lower Andalusia,Southern Europe,Spanish,Catholic,False
+AGC,Angoche,Unrecognized,Principality,Mocambique,East Africa,Swahili,Sunni,True
+AGJ,Angola Janga,Recognized,Kingdom,Pernambuco,Brazil,Afro-Brazilian,Catholic,False
+ANH,Anhalt,Recognized,Principality,Anhalt,Central Europe,North German,Protestant,True
+AHU,Anhui,Unrecognized,Kingdom,Southern Anhui,South China,Han,Confucian,False
+ANK,Ankole,Unrecognized,Principality,Uganda,East Africa,"Baganda, Lacustrine Bantu",Animist,True
+ATL,Antillean Confederation,Recognized,Kingdom,Santo Domingo,Central America,"Caribeño, Afro-Caribeño",Catholic,False
+ANU,Anuak,Decentralized,Principality,Amhara,East Africa,Luo,Animist,True
+AYI,Anyi,Decentralized,Principality,Ivory Coast,West Africa,Akan,Animist,True
+AOT,Aotearoa,Unrecognized,Kingdom,North Island,Oceania,Māori,Animist,False
+APC,Apache,Decentralized,Principality,New Mexico,Great Plains,Apache,Animist,True
+ARA,Arabia,Unrecognized,Empire,Hedjaz,Arabia,"Mashriqi, Bedouin, Misri, Yemenite",Shiite,False
+ARB,Arabistan,Unrecognized,Principality,Arabistan,Persia,Mashriqi,Shiite,True
+ARN,Aragon,Recognized,Kingdom,Aragon,Southern Europe,Aragonese,Catholic,False
+ARK,Arakan,Unrecognized,Principality,Arakan,Indochina,Burmese,Theravada,False
+ARP,Arapaho,Decentralized,Principality,Colorado,Great Plains,Siouan,Animist,True
+ARG,Argentina Expand,Recognized,Kingdom,Buenos Aires,La Plata,Platinean,Catholic,True
+ARM,Armenia,Recognized,Kingdom,Armenia,Greater Persia,Armenian,Oriental Orthodox,False
+ARH,Arnhem,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,True
+ARR,Arrernte,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,True
+ARS,Arsiland,Unrecognized,Principality,Oromia,East Africa,Oromo,Sunni,True
+ASH,Ashanti,Unrecognized,Kingdom,Gold Coast,West Africa,Akan,Animist,True
+ASM,Assam,Unrecognized,Principality,Assam,North India,Assamese,Hindu,True
+ASS,Assyria,Recognized,Kingdom,Mosul,Near East,Assyrian,Oriental Orthodox,False
+ASU,Asturias,Recognized,Principality,Asturias,Southern Europe,Asturleonese,Catholic,False
+ATB,Athabaska,Decentralized,Principality,Northwest Territories,Canada,Athabaskan,Animist,True
+AUL,Aulihan,Decentralized,Principality,Kenya,East Africa,Somali,Sunni,True
+AWS,Aussa,Unrecognized,Principality,Gonder,East Africa,Afar,Sunni,True
+AST,Australia,Colonial,Kingdom,New South Wales,Oceania,Australian,Protestant,False
+AUS,Austria Expand,Recognized,Empire,Austria,Central Europe,South German,Catholic,True
+AWA,Awadh,Unrecognized,Principality,Oudh,North India,Avadhi,Shiite,True
+AYM,Aymara,Unrecognized,Principality,La Paz,The Andes,Aimara,Catholic,False
+ZAI,Azal,Unrecognized,Principality,Yemen,Arabia,"Yemenite, Bedouin",Shiite,True
+ZND,Azande,Decentralized,Principality,Lualaba,Equatorial Africa,Azande,Animist,True
+AZB,Azerbaijan Expand,Recognized,Kingdom,Baku,Greater Persia,Azerbaijani,Shiite,False
+BAD,Baden,Recognized,Grand Princ.,Baden,Central Europe,South German,Catholic,True
+BGI,Bagirmi,Unrecognized,Principality,Waddai,Equatorial Africa,Baguirmi,Sunni,True
+BAH,Bahamas,Recognized,Principality,Bahamas,Central America,Afro-Caribbean,Protestant,False
+BHW,Bahawalpur,Unrecognized,Principality,Punjab,North India,"Punjabi, Sindi",Sunni,True
+BHI,Bahia,Recognized,Principality,Bahia,Brazil,Nordestino,Catholic,False
+BHN,Bahrain,Unrecognized,Principality,Trucial Coast,Arabia,Bedouin,Sunni,True
+BAL,Bali,Unrecognized,Principality,Sunda Islands,Indonesia,"Balinese, Moluccan",Hindu,True
+BLH,Baluchistan,Unrecognized,Kingdom,Baluchistan,Greater Persia,Baluchi,Sunni,False
+BMM,Bamum,Decentralized,Principality,North Cameroon,Equatorial Africa,Equatorial Bantu,Sunni,True
+BNT,Banat,Recognized,Principality,Vojvodina,Balkans,"South German, Serbian",Catholic,False
+BNG,Bangala,Decentralized,Principality,Equateur,Equatorial Africa,"Mongo, Fluvial Bantu",Animist,True
+BNJ,Banjar,Unrecognized,Principality,East Borneo,Indonesia,Bornean,Sunni,True
+BER,Baroda,Unrecognized,Principality,Gujarat,North India,"Gujarati, Marathi",Hindu,True
+LZO,Barotse,Decentralized,Principality,Zambia,East Africa,Kavango Bantu,Animist,True
+BKR,Bashkiria,Recognized,Principality,Ufa,Russia,Bashkir,Sunni,False
+BSS,Bassa,Decentralized,Principality,Grain Coast,West Africa,Bassa,Animist,False
+BAS,Bastar,Unrecognized,Principality,Central Provinces,North India,"Gondi, Telugu",Hindu,True
+BST,Basutoland,Unrecognized,Principality,Zululand,Southern Africa,Sotho,Animist,True
+BTG,Batonga,Decentralized,Principality,Lourenço Marques,East Africa,Tonga,Animist,False
+BLE,Baule,Decentralized,Principality,Windward Coast,West Africa,Akan,Animist,True
+BAV,Bavaria Expand,Recognized,Kingdom,Bavaria,Central Europe,South German,Catholic,True
+BGM,Begemder,Unrecognized,Principality,Amhara,East Africa,"Amhara, Oromo, Tigray",Oriental Orthodox,True
+BEI,Beiyang Expand,Unrecognized,Kingdom,Beijing,North China,Han,Confucian,False
+BJA,Beja,Decentralized,Principality,Dongola,Nile Basin,Beja,Sunni,False
+BYE,Belarus,Recognized,Kingdom,Minsk,Eastern Europe,Byelorussian,Orthodox,False
+BEL,Belgium Expand,Recognized,Kingdom,Flanders,Western Europe,"Flemish, Wallonian",Catholic,True
+BMB,Bemba,Decentralized,Principality,Kazembe,East Africa,Lacustrine Bantu,Animist,True
+BGL,Bengal Expand,Unrecognized,Kingdom,East Bengal,North India,Bengali,Sunni,False
+BEN,Benin,Unrecognized,Principality,Benin,West Africa,Edo,Animist,True
+BHV,Bhavnagar,Unrecognized,Principality,Gujarat,North India,Gujarati,Hindu,True
+BHO,Bhopal,Unrecognized,Principality,Malwa,North India,"Marathi, Pathan",Hindu,True
+BHU,Bhutan,Unrecognized,Principality,Eastern Himalayas,Himalayas,Tibetan,Gelugpa,True
+BIH,Bihar,Unrecognized,Principality,Bihar,North India,Bihari,Hindu,False
+BIK,Bikaner,Unrecognized,Principality,Rajputana,North India,Rajput,Hindu,True
+BLA,Bilua,Decentralized,Principality,Solomon Islands,Oceania,Melanesian,Animist,True
+BOB,Bobangi,Decentralized,Principality,Equateur,Equatorial Africa,"Mongo, Bakongo",Animist,True
+BOH,Bohemia,Recognized,Principality,Bohemia,Central Europe,Czech,Catholic,False
+BOL,Bolivia Expand,Recognized,Kingdom,La Paz,The Andes,South Andean,Catholic,True
+BRN,Borana,Decentralized,Principality,Amhara,East Africa,Oromo,Sunni,True
+BRG,Borgu,Unrecognized,Principality,Hausaland,West Africa,"Mande, Fulbe",Sunni,True
+BOR,Bornu,Unrecognized,Principality,Bornu,West Africa,Kanuri,Sunni,True
+BOS,Bosnia-Herzegovina,Recognized,Principality,Bosnia,Balkans,Bosniak,Sunni,False
+BRK,Brakna,Decentralized,Principality,Mauritania,West Africa,Haratin,Sunni,True
+BRZ,Brazil,Recognized,Empire,Rio de Janeiro,Brazil,Brazilian,Catholic,True
+BRE,Bremen Expand,Recognized,City-State,Elbe,Central Europe,North German,Protestant,True
+BRI,Brittany,Recognized,Principality,Brittany,Western Europe,Breton,Catholic,False
+BRU,Brunei,Unrecognized,Principality,North Borneo,Indonesia,Bornean,Sunni,True
+BRA,Brunswick,Recognized,Principality,Brunswick,Central Europe,North German,Protestant,True
+BUG,Buganda,Unrecognized,Principality,Uganda,East Africa,Baganda,Animist,True
+BUK,Bukhara,Unrecognized,Principality,Uzbekia,Central Asia,Uzbek,Sunni,True
+BUL,Bulgaria,Recognized,Kingdom,Bulgaria,Balkans,Bulgarian,Orthodox,False
+BLG,Bulungan,Unrecognized,Principality,East Borneo,Indonesia,Bornean,Sunni,True
+BND,Bundu,Decentralized,Principality,Senegal,West Africa,"Fulbe, Mande",Sunni,True
+BNY,Bunyoro,Unrecognized,Principality,Uganda,East Africa,"Baganda, Lacustrine Bantu",Animist,True
+BUR,Burma,Unrecognized,Kingdom,Mandalay,Indochina,Burmese,Theravada,True
+BRD,Burundi,Unrecognized,Principality,Tanganyika,East Africa,Rundi,Animist,True
+BRY,Buryatia,Recognized,Principality,Buryatia,Siberia,Buryat,Gelugpa,False
+BTN,Buton,Unrecognized,Principality,Celebes,Indonesia,Moluccan,Sunni,True
+BYZ,Byzantium,Recognized,Empire,Eastern Thrace,Balkans,Greek,Orthodox,False
+CAL,California Expand,Recognized,Principality,California,Pacific Coast,"Yankee, Mexican",Protestant,False
+CAM,Cambodia Expand,Unrecognized,Kingdom,Cambodia,Indochina,Khmer,Theravada,True
+CAN,Canada,Colonial,Kingdom,Ontario,Canada,"Anglo-Canadian, Franco-Canadian",Protestant,False
+SPC,Carlist Spain,Recognized,Kingdom,Basque Country,Southern Europe,Spanish,Catholic,True
+CAR,Carnatic,Unrecognized,Kingdom,Carnatic,South India,Tamil,Hindu,False
+CLI,Carolina,Recognized,Principality,North Carolina,Atlantic Coast,Dixie,Protestant,False
+CSC,Cascadia,Decentralized,Principality,Northern Columbia,Pacific Coast,Salish,Animist,False
+CAS,Castile,Recognized,Kingdom,New Castile,Southern Europe,Spanish,Catholic,False
+CAT,Catalonia,Recognized,Principality,Catalonia,Southern Europe,Catalan,Catholic,False
+CAY,Cayor,Decentralized,Principality,Senegal,West Africa,Wolof,Sunni,True
+UCA,Central America,Recognized,Kingdom,San Salvador,Central America,Central American,Catholic,True
+HRE,Central Europe Expand,Recognized,Hegemony,Austria,Central Europe,"North German, South German, Czech, Dutch, Flemish, Wallonian, Alemannic, North Italian, Slovene",Protestant,False
+BCE,Ceylon,Colonial,Principality,Ceylon,South India,English,Protestant,True
+CMB,Chaamba,Decentralized,Principality,East Sahara,North Africa,Bedouin,Sunni,True
+CHP,Champassak,Unrecognized,Principality,Laos,Indochina,Lao,Theravada,True
+CHC,Chechnya,Unrecognized,Principality,North Caucasus,Russia,Chechen Starts with Chechen and North Caucasian,Sunni,True
+CHE,Cherokee,Unrecognized,Principality,Arkansas,Great Plains,Cherokee,Protestant,False
+CHW,Chewa,Decentralized,Principality,Kazembe,East Africa,Chewa,Animist,False
+CMI,Chiang Mai,Unrecognized,Principality,Chiang Mai,Indochina,"Thai, Shan",Theravada,True
+CHL,Chile,Recognized,Kingdom,Santiago,La Plata,South Andean,Catholic,True
+CHI,China Expand,Unrecognized,Empire,Beijing,North China,"Manchu, Han",Confucian,True
+CHT,Chitral,Unrecognized,Principality,Pashtunistan,Greater Persia,Chitrali,Sunni,True
+CHK,Chokwe,Decentralized,Principality,East Angola,Equatorial Africa,"Lunda, Ovimbundu",Animist,True
+CKC,Chukotka,Recognized,Principality,Chukotka,Northeast Asia,Siberian,Animist,False
+CHV,Chuvashia,Recognized,Principality,Cheboksary,Russia,Chuvash,Orthodox,False
+CIR,Circassia,Unrecognized,Principality,Kuban,Russia,Circassian,Sunni,True
+COC,Cochin,Unrecognized,Principality,Malabar,South India,Malayalam,Hindu,True
+CLM,Colombia,Recognized,Kingdom,Cundinamarca,Gran Colombia,North Andean,Catholic,True
+COL,Columbia,Colonial,Principality,Northern Columbia,Pacific Coast,English,Protestant,False
+COM,Comanche,Decentralized,Principality,Texas,Dixie,Comanche,Animist,True
+CSA,Confederate States of America Expand,Recognized,Kingdom,Virginia,Atlantic Coast,Dixie,Protestant,False
+EQT,Confederation of the Equator,Recognized,Principality,Pernambuco,Brazil,Nordestino,Catholic,False
+RHN,Confederation of the Rhine,Recognized,Empire,Hesse,Central Europe,"North German, South German",Protestant,False
+CON,Constantine,Unrecognized,Principality,Constantine,North Africa,"Maghrebi, Amazigh",Sunni,True
+COO,Cooch Behar,Unrecognized,Principality,East Bengal,North India,Bengali,Hindu,True
+CNW,Cornwall,Recognized,Principality,West Country,Western Europe,English,Protestant,False
+COR,Corsica,Recognized,Principality,Corsica,Southern Europe,Corsican,Catholic,False
+COS,Costa Rica,Recognized,Principality,Costa Rica,Central America,Central American,Catholic,False
+CTF,Council of Three Fires,Decentralized,Principality,Michigan,Atlantic Coast,Algonquian,Animist,False
+CRE,Crete,Recognized,Principality,Crete,Balkans,Greek,Orthodox,False
+CRI,Crimea,Unrecognized,Principality,Crimea,Eastern Europe,Tatar,Sunni,False
+CRO,Croatia,Recognized,Kingdom,Croatia,Balkans,Croatian,Catholic,True
+CUB,Cuba,Colonial,Principality,Western Cuba,Central America,Caribeño,Catholic,True
+CYP,Cyprus,Recognized,Principality,Cyprus,Near East,Greek,Orthodox,False
+CYR,Cyrenaica,Unrecognized,Principality,Cyrenaica,North Africa,Maghrebi,Sunni,False
+CZH,Czechoslovakia,Recognized,Kingdom,Bohemia,Central Europe,"Czech, Slovak",Catholic,False
+GNG,Da Cheng,Unrecognized,Kingdom,Guangxi,South China,"Han, Yue, Zhuang",Confucian,False
+DAG,Dagestan,Recognized,Kingdom,Dagestan,Russia,North Caucasian,Sunni,False
+DAH,Dahomey,Unrecognized,Principality,Dahomey,West Africa,Fon,Animist,True
+DAI,Dai Nam,Unrecognized,Kingdom,Annam,Indochina,Vietnamese,Confucian,True
+DKT,Dakota,Decentralized,Principality,Minnesota,Great Plains,Dakota,Animist,False
+DLY,Daly,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,False
+KUK,Danubian State Expand,Recognized,Empire,Great Hungarian Plain,Balkans,"South German, Hungarian, Romanian, Croatian, Czech, Slovak, Slovene",Catholic,False
+DZG,Danzig,Recognized,City-State,West Prussia,Eastern Europe,North German,Protestant,False
+DFT,Dar Fertit,Decentralized,Principality,Equatoria,Nile Basin,"Equatorial Bantu, Azande",Animist,True
+DAK,Dar al Kuti,Decentralized,Principality,Ubangi-Shari,Equatorial Africa,"Fur, Equatorial Bantu",Sunni,True
+DFR,Darfur,Unrecognized,Principality,Darfur,Nile Basin,"Fur, Bedouin",Sunni,True
+DGR,Degar,Decentralized,Principality,Annam,Indochina,Champa,Animist,True
+DLM,Delim,Decentralized,Principality,West Sahara,North Africa,Bidan,Sunni,True
+DEN,Denmark,Recognized,Kingdom,Zealand,Northern Europe,Danish,Protestant,True
+DES,Deseret,Recognized,Principality,Utah,Pacific Coast,"Yankee, Dixie",Protestant,False
+DHA,Dharampur,Unrecognized,Principality,Gujarat,North India,Gujarati,Hindu,True
+JAI,Dhundhar,Unrecognized,Principality,Rajputana,North India,Rajput,Hindu,True
+DNK,Dinka,Decentralized,Principality,Equatoria,Nile Basin,Dinka,Animist,True
+DIO,Diola,Decentralized,Principality,Sierra Leone,West Africa,Fulbe,Animist,True
+DIR,Dir,Unrecognized,Principality,Pashtunistan,Greater Persia,Pashtun,Sunni,False
+DON,Don Cossack Host,Recognized,Principality,Rostov,Russia,"Russian, Ukrainian",Orthodox,False
+KRI,Douriango,Decentralized,Principality,Victoria,Oceania,Aboriginal,Animist,True
+DRA,Dravida Nadu,Unrecognized,Empire,Carnatic,South India,"Tamil, Telugu, Malayalam, Kannada",Hindu,False
+DLA,Duala,Decentralized,Principality,South Cameroon,Equatorial Africa,Equatorial Bantu,Animist,True
+DYB,Dyribal,Decentralized,Principality,Queensland,Oceania,Aboriginal,Animist,False
+BIC,East India Expand,Company,Principality,West Bengal,North India,English,Protestant,True
+DEI,East Indies,Colonial,Principality,West Java,Indonesia,Dutch,Protestant,True
+ECU,Ecuador,Recognized,Principality,Ecuador,The Andes,North Andean,Catholic,True
+EDE,Eden,Unrecognized,Principality,Bavaria,Central Europe,Promethean,Atheist,False
+EGY,Egypt,Unrecognized,Kingdom,Lower Egypt,Nile Basin,Misri,Sunni,True
+ELS,El Salvador,Recognized,Principality,San Salvador,Central America,Central American,Catholic,False
+EOT,Emirate of Transjordan,Unrecognized,Principality,Transjordan,Near East,"Mashriqi, Bedouin",Shiite,False
+ENG,England,Recognized,Kingdom,Home Counties,Western Europe,English,Protestant,False
+EQU,Equatoria,Decentralized,Principality,Equatoria,Nile Basin,Nilotic,Animist,False
+MRD,Erzya-Moksha,Recognized,Principality,Tambov,Russia,Mordvin,Orthodox,False
+EST,Estonia,Recognized,Principality,Talinn,Eastern Europe,Estonian,Protestant,False
+ETH,Ethiopia,Unrecognized,Empire,Gonder,East Africa,"Amhara, Oromo, Tigray",Oriental Orthodox,False
+SKH,Evenki,Decentralized,Principality,Sakhalin,Northeast Asia,Siberian,Animist,True
+EWE,Ewe,Decentralized,Principality,Togo,West Africa,Ewe,Animist,True
+EZO,Ezochi,Unrecognized,Principality,Yezo,Northeast Asia,"Ainu, Japanese",Animist,True
+FNG,Fang,Decentralized,Principality,Gabon,Equatorial Africa,Fang,Animist,True
+FER,Far East,Unrecognized,Principality,Chita,Siberia,"Siberian, Inuit",Animist,False
+FND,Federation of the Andes Expand,Recognized,Hegemony,Panama,Central America,"North Andean, South Andean",Catholic,False
+FZN,Fezzan,Unrecognized,Principality,Fezzan,North Africa,Maghrebi,Sunni,True
+FJI,Fiji,Decentralized,Principality,Fiji,Oceania,Melanesian,Animist,True
+FIN,Finland Expand,Recognized,Grand Princ.,Uusimaa,Northern Europe,"Finnish, Swedish",Protestant,True
+FLA,Flanders,Recognized,Principality,Flanders,Western Europe,Flemish,Catholic,False
+FLR,Florida,Recognized,Principality,Florida,Atlantic Coast,Dixie,Protestant,False
+FRS,Formosa,Unrecognized,Principality,Formosa,South China,Min,Confucian,False
+FRA,France Expand,Recognized,Empire,Île-de-France,Western Europe,French,Catholic,True
+FRM,Frankfurt,Recognized,City-State,Hesse,Central Europe,North German,Protestant,True
+AFS,Free State Expand,Colonial,Principality,,,Bakongo,Animist,False
+FSA,Free States of America,Recognized,Kingdom,New York,Atlantic Coast,Yankee,Protestant,False
+FTJ,Futa Jallon,Unrecognized,Principality,Guinea,West Africa,Fulbe,Sunni,True
+FTR,Futa Toro,Unrecognized,Principality,Senegal,West Africa,"Fulbe, Wolof",Sunni,True
+GLI,Galicia,Recognized,Principality,Galicia,Southern Europe,Galician,Catholic,False
+GAL,Galicia-Lodomeria,Recognized,Principality,East Galicia,Eastern Europe,"Polish, Ukrainian",Catholic,False
+GML,Gamilaraay,Decentralized,Principality,New South Wales,Oceania,Aboriginal,Animist,False
+GAO,Gao,Decentralized,Principality,Timbuktu,West Africa,Songhai,Sunni,False
+GRW,Garawa,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,True
+GAR,Garhwal,Unrecognized,Principality,Agra,North India,Pahari,Hindu,True
+GZA,Gaza,Unrecognized,Kingdom,Lourenço Marques,East Africa,Nguni,Animist,True
+GLD,Geledi,Unrecognized,Principality,Somaliland,East Africa,Somali,Sunni,True
+GEO,Georgia,Recognized,Kingdom,Tiflis,Greater Persia,Georgian,Orthodox,False
+GRG,Georgia,Recognized,Principality,Georgia,Atlantic Coast,Dixie,Protestant,False
+GER,Germany Expand,Recognized,Empire,Brandenburg,Central Europe,"North German, South German",Protestant,False
+HAU,Gobir,Unrecognized,Principality,Outer Hausaland,West Africa,Hausa,Sunni,True
+GGO,Gogo,Decentralized,Principality,Rufiji,East Africa,Lacustrine Bantu,Animist,True
+GJM,Gojjam,Unrecognized,Principality,Amhara,East Africa,Amhara,Oriental Orthodox,True
+GCO,Gran Colombia,Recognized,Empire,Cundinamarca,Gran Colombia,North Andean,Catholic,False
+PRA,Grão-Pará,Recognized,Principality,Pará,Brazil,Amazonic,Catholic,True
+GBR,Great Britain Expand,Recognized,Empire,Home Counties,Western Europe,"English, Scottish",Protestant,True
+GRE,Greece,Recognized,Kingdom,Attica,Balkans,Greek,Orthodox,True
+GRN,Greenland,Recognized,Principality,Greenland,Northern Europe,"Danish, Inuit",Protestant,False
+WBL,Griqualand Expand,Unrecognized,Principality,Northern Cape,Southern Africa,Griqua,Protestant,True
+GRI,Guarani,Unrecognized,Kingdom,Amazonas,Brazil,Guarani,Animist,False
+GNI,Guarani,Decentralized,Principality,Alto Paraguay,La Plata,Guarani,Animist,True
+GUA,Guatemala,Recognized,Principality,Guatemala,Central America,Central American,Catholic,False
+GUI,Guizhou,Unrecognized,Kingdom,Guizhou,South China,Han,Confucian,False
+GUJ,Gujarat,Unrecognized,Kingdom,Gujarat,North India,Gujarati,Hindu,False
+GWA,Gwalior,Unrecognized,Principality,Malwa,North India,"Marathi, Bundeli",Hindu,True
+HDY,Hadiya,Unrecognized,Principality,Amhara,East Africa,Oromo,Sunni,True
+HAI,Haiti Expand,Recognized,Principality,Haiti,Central America,Afro-Antillean,Catholic,True
+HLA,Halia,Decentralized,Principality,Bougainville,Oceania,Melanesian,Animist,True
+HAM,Hamburg,Recognized,City-State,Elbe,Central Europe,North German,Protestant,True
+HAN,Hanover,Recognized,Kingdom,Hanover,Central Europe,North German,Protestant,True
+HAR,Harar,Unrecognized,Principality,Oromia,East Africa,Amhara,Sunni,True
+HTH,Hathawaddy,Unrecognized,Principality,Pegu,Indochina,Mon,Theravada,False
+IRO,Haudenosaunee,Recognized,Principality,New York,Atlantic Coast,Iroquoian,Animist,False
+HAW,Hawaii,Unrecognized,Kingdom,Hawaiian Islands,Oceania,Hawaiian,Protestant,True
+HZJ,Hazarajat,Unrecognized,Principality,Hazaristan,Greater Persia,Hazara,Shiite,False
+TPG,Heavenly Kingdom,Unrecognized,Empire,Nanjing,South China,"Han, Hakka",Protestant,False
+HDJ,Hedjaz,Unrecognized,Principality,Hedjaz,Arabia,Bedouin,Sunni,True
+HHE,Hehe,Decentralized,Principality,Rufiji,East Africa,Lacustrine Bantu,Animist,True
+HMB,Hemba,Decentralized,Principality,Lualaba,Equatorial Africa,Fluvial Bantu,Animist,True
+HER,Herat,Unrecognized,Principality,Herat,Greater Persia,"Pashtun, Persian",Sunni,True
+HRO,Herero,Decentralized,Principality,Hereroland,Southern Africa,"Herero, Khoisan",Animist,True
+HES,Hesse,Recognized,Grand Princ.,Hesse,Central Europe,North German,Protestant,True
+HEK,Hesse-Kassel,Recognized,Principality,Hesse,Central Europe,North German,Protestant,True
+MUG,Hindustan,Unrecognized,Empire,Delhi,North India,Hindustani,Sunni,True
+HOB,Hobyo,Unrecognized,Principality,Somaliland,East Africa,Somali,Sunni,False
+HOH,Hohenzollern,Recognized,Principality,Württemberg,Central Europe,South German,Catholic,True
+HOL,Holstein,Recognized,Principality,Schleswig-Holstein,Central Europe,North German,Protestant,True
+HON,Honduras,Recognized,Principality,Honduras,Central America,Central American,Catholic,False
+HBC,Hudson's Bay Company,Colonial,Principality,Manitoba,Canada,Anglo-Canadian,Protestant,True
+HNA,Hunan,Unrecognized,Kingdom,Hunan,South China,Han,Confucian,False
+HUN,Hungary,Recognized,Kingdom,Great Hungarian Plain,Balkans,Hungarian,Catholic,True
+HYD,Hyderabad,Unrecognized,Principality,Hyderabad,South India,Deccani,Sunni,True
+IBL,IBL,Decentralized,Principality,Niger Delta,West Africa,Ibibio,Animist,False
+IBE,Iberia Expand,Recognized,Empire,New Castile,Southern Europe,"Spanish, Portuguese",Catholic,False
+ICL,Iceland,Recognized,Principality,Iceland,Northern Europe,Icelandic,Protestant,False
+IDA,Idar,Unrecognized,Principality,Gujarat,North India,Gujarati,Hindu,True
+IUS,Idel-Ural,Recognized,Kingdom,Kazan,Russia,"Tatar, Bashkir, Udmurt, Mari, Chuvash, Mordvin",Sunni,False
+IBO,Igbo,Decentralized,Principality,Niger Delta,West Africa,Ibo,Animist,True
+HND,India,Unrecognized,Empire,Delhi,North India,"Marathi, Bihari, Tamil, Oria, Gujarati",Hindu,False
+BHT,India Expand,Recognized,Hegemony,Delhi,North India,"Assamese, Avadhi, Baluchi, Bengali, Bihari, Gujarati, Kannada, Malayalam, Marathi, Oria, Punjabi, Pathan, Rajput, Sindi, Tamil, Telugu, Hindustani, Bundeli, Pahari, Gondi, Bagheli, Chhattisgarhi, Deccani",Hindu,False
+SEQ,Indian Territory,Unrecognized,Principality,Oklahoma,Great Plains,"Cherokee, Siouan",Protestant,True
+IDN,Indonesia,Recognized,Empire,West Java,Indonesia,"Balinese, Batak, Bornean, Dayak, Javan, Malay, Moluccan, Sumatran",Hindu,False
+IND,Indore,Unrecognized,Principality,Malwa,North India,Marathi,Hindu,True
+IDS,Indusstan Expand,Recognized,Kingdom,Punjab,North India,"Punjabi, Sindi",Sunni,False
+ION,Ionian Islands,Recognized,Principality,Ionian Islands,Balkans,Greek,Orthodox,True
+IQU,Iquicha,Unrecognized,Principality,Ica,The Andes,Quechua,Catholic,True
+IRQ,Iraq,Unrecognized,Kingdom,Baghdad,Near East,Mashriqi,Shiite,False
+IRE,Ireland,Recognized,Kingdom,Leinster,Western Europe,Irish,Catholic,False
+IRC,Iron Confederacy,Decentralized,Principality,Saskatchewan,Canada,"Cree, Siouan",Animist,True
+ISQ,Isaaq,Unrecognized,Principality,Somaliland,East Africa,Somali,Sunni,True
+ISR,Israel,Colonial,Principality,Palestine,Near East,"Ashkenazi, Sephardim",Jewish,False
+ITA,Italy,Recognized,Empire,Lazio,Southern Europe,"North Italian, South Italian",Catholic,False
+JAB,Jabal Shammar,Unrecognized,Principality,Hail,Arabia,Bedouin,Sunni,True
+JAS,Jaisalmer,Unrecognized,Principality,Rajputana,North India,Rajput,Hindu,True
+JAM,Jamaica,Recognized,Principality,Jamaica,Central America,Afro-Caribbean,Protestant,False
+JMB,Jambi,Unrecognized,Principality,North Sumatra,Indonesia,Sumatran,Sunni,True
+JAN,Jan Mayen,Recognized,City-State,Northern Norway,Northern Europe,Norwegian,Protestant,False
+JAP,Japan Expand,Unrecognized,Empire,Kyoto,Northeast Asia,Japanese,Mahayana,True
+JRR,Jarrak,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,False
+JAV,Java,Unrecognized,Principality,West Java,Indonesia,Javan,Sunni,False
+JEY,Jeypore,Unrecognized,Principality,Orissa,North India,Oria,Hindu,True
+JHN,Jhansi,Unrecognized,Principality,Bundelkhand,North India,Bundeli,Hindu,True
+JOH,Johore,Unrecognized,Principality,Malaya,Indochina,Malay,Sunni,True
+JLF,Jolof,Decentralized,Principality,Senegal,West Africa,Wolof,Sunni,True
+JUN,Junagadh,Unrecognized,Principality,Gujarat,North India,"Gujarati, Pathan",Sunni,True
+KBU,Kaabu,Decentralized,Principality,Senegal,West Africa,Mande,Animist,True
+KRT,Kaarta,Unrecognized,Principality,Western Mali,West Africa,Bambara,Animist,True
+KBD,Kabadougou,Decentralized,Principality,Windward Coast,West Africa,Mande,Sunni,True
+KAB,Kabul,Unrecognized,Principality,Kabulistan,Greater Persia,"Pashtun, Tajik",Sunni,True
+KHN,Kachin,Unrecognized,Principality,Sagaing,Indochina,Kachin,Animist,False
+KFA,Kaffa,Unrecognized,Principality,Amhara,East Africa,"Sidama, Oromo",Oriental Orthodox,True
+KAF,Kafiristan,Unrecognized,Principality,Kabulistan,Greater Persia,"Chitrali, Pashtun",Hindu,True
+KAL,Kalat,Unrecognized,Principality,Baluchistan,Greater Persia,Baluchi,Sunni,True
+KLT,Kalimantan,Unrecognized,Principality,West Borneo,Indonesia,"Bornean, Dayak",Sunni,False
+KKT,Kalkatungu,Decentralized,Principality,Queensland,Oceania,Aboriginal,Animist,False
+KLM,Kalmykia,Unrecognized,Principality,Kalmykia,Russia,Kalmyk,Gelugpa,False
+KMC,Kamchatka,Recognized,Principality,Kamchatka,Northeast Asia,Siberian,Animist,False
+KNK,Kanak,Decentralized,Principality,Kanak,Oceania,Melanesian,Animist,True
+KAN,Kandahar,Unrecognized,Principality,Kandahar,Greater Persia,"Pashtun, Tajik",Sunni,True
+KNT,Kanty-Mansi,Recognized,Principality,Surgut,Siberia,Ugrian,Animist,False
+KRG,Karagwe,Unrecognized,Principality,Tanganyika,East Africa,"Lacustrine Bantu, Baganda",Animist,True
+KRL,Karelia,Recognized,Principality,East Karelia,Northern Europe,Karelian,Orthodox,False
+KRN,Karen,Unrecognized,Principality,Pegu,Indochina,Karen,Theravada,False
+KNC,Karna,Decentralized,Principality,New South Wales,Oceania,Aboriginal,Animist,True
+KTU,Kartu,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,True
+KSN,Kasanje,Decentralized,Principality,East Angola,Equatorial Africa,"Lunda, Ovimbundu",Animist,True
+KAS,Kashmir Expand,Unrecognized,Principality,Kashmir,Himalayas,Kashmiri,Sunni,True
+KAT,Kathiri,Unrecognized,Principality,Yemen,Arabia,"Bedouin, Yemenite",Sunni,True
+KAU,Kaurna,Unrecognized,Principality,South Australia,Oceania,Aboriginal,Animist,True
+KAZ,Kazakhstan Expand,Unrecognized,Kingdom,Semipalatinsk,Central Asia,Kazakh,Sunni,False
+KZM,Kazembe,Decentralized,Principality,Kazembe,East Africa,Lunda,Animist,True
+ADG,Kel Adagh,Decentralized,Principality,Timbuktu,West Africa,Tuareg,Sunni,True
+AHG,Kel Ahaggar,Decentralized,Principality,East Sahara,North Africa,Tuareg,Sunni,True
+AIR,Kel Air,Decentralized,Principality,Niger,West Africa,Tuareg,Sunni,True
+AJJ,Kel Ajjer,Decentralized,Principality,Fezzan,North Africa,Tuareg,Sunni,True
+ATR,Kel Ataram,Decentralized,Principality,Timbuktu,West Africa,Tuareg,Sunni,True
+DIN,Kel Dinnik,Decentralized,Principality,Niger,West Africa,Tuareg,Sunni,True
+KPR,Khairpur,Unrecognized,Principality,Sindh,North India,Baluchi,Sunni,False
+KHR,Kharan,Unrecognized,Principality,Baluchistan,Greater Persia,Baluchi,Sunni,False
+MGH,Khasi,Decentralized,Principality,Assam,North India,Naga,Animist,True
+KHI,Khiva,Unrecognized,Principality,Chorasmia,Central Asia,Uzbek,Sunni,True
+KLO,Khmer Loeu,Decentralized,Principality,Cambodia,Indochina,Khmer,Animist,True
+KHM,Khmu,Unrecognized,Principality,Laos,Indochina,Khmu,Animist,False
+KKY,Kikuyu,Decentralized,Principality,Kenya,East Africa,Kikuyu,Animist,True
+KYR,Kirgizia,Recognized,Grand Princ.,Kirghizia,Central Asia,Kyrgyz,Sunni,False
+KZH,Kishi Zhuz,Unrecognized,Principality,Uralsk,Central Asia,Kazakh,Sunni,True
+KSS,Kissi,Decentralized,Principality,Guinea,West Africa,Kissi,Animist,False
+KOK,Kokand,Unrecognized,Principality,Fergana,Central Asia,Kyrgyz,Sunni,True
+KHP,Kolhapur,Unrecognized,Principality,Bombay,South India,Marathi,Hindu,True
+KNG,Kong,Decentralized,Principality,Ivory Coast,West Africa,"Dyula, Senufo",Sunni,True
+KON,Kongo,Unrecognized,Principality,Lower Congo,Equatorial Africa,Bakongo,Catholic,True
+KOR,Korea,Unrecognized,Kingdom,Gyeonggi,Northeast Asia,Korean,Confucian,True
+KOT,Kotah,Unrecognized,Principality,Rajputana,North India,Rajput,Hindu,True
+KRA,Krakow,Recognized,City-State,West Galicia,Eastern Europe,Polish,Catholic,True
+KRU,Kru,Decentralized,Principality,Windward Coast,West Africa,Kru,Animist,True
+KBA,Kuba,Decentralized,Principality,Kasai,Equatorial Africa,Fluvial Bantu,Animist,True
+KKI,Kuki,Decentralized,Principality,Assam,North India,Lushai,Animist,True
+KLN,Kulin,Decentralized,Principality,Victoria,Oceania,Aboriginal,Animist,True
+KUN,Kunduz,Unrecognized,Principality,Southern Turkestan,Greater Persia,"Uzbek, Tajik",Sunni,True
+KUR,Kurdistan,Unrecognized,Kingdom,Mosul,Near East,Kurdish,Sunni,False
+KNO,Kurnool,Unrecognized,Principality,Ceded Districts,South India,"Pathan, Deccani, Telugu",Sunni,True
+KTI,Kutai,Unrecognized,Principality,East Borneo,Indonesia,Bornean,Sunni,True
+KUT,Kutch,Unrecognized,Principality,Gujarat,North India,Gujarati,Hindu,True
+LAD,Ladakh,Unrecognized,Principality,Kashmir,Himalayas,Tibetan,Gelugpa,True
+LAH,Lahej,Unrecognized,Principality,Yemen,Arabia,"Bedouin, Yemenite",Sunni,True
+LKT,Lakota,Decentralized,Principality,South Dakota,Great Plains,Dakota,Animist,True
+LAN,Lanfang,Unrecognized,Principality,West Borneo,Indonesia,Hakka,Confucian,True
+LAO,Laos,Unrecognized,Kingdom,Laos,Indochina,Lao,Theravada,False
+LBL,Las Bela,Unrecognized,Principality,Baluchistan,Greater Persia,Baluchi,Sunni,False
+LAT,Latvia,Recognized,Principality,South Eastern Europe,Eastern Europe,Latvian,Protestant,False
+LEB,Lebanon,Unrecognized,Principality,Lebanon,Near East,Mashriqi,Shiite,False
+LGA,Lega,Decentralized,Principality,Lualaba,Equatorial Africa,Fluvial Bantu,Animist,True
+LEO,León,Recognized,Kingdom,Leon,Southern Europe,Asturleonese,Catholic,False
+LIB,Liberia,Unrecognized,Principality,Grain Coast,West Africa,Afro-American,Protestant,True
+LBY,Libya,Unrecognized,Kingdom,Tripoli,North Africa,Maghrebi,Sunni,False
+LIM,Limburg,Recognized,Principality,Gelre,Western Europe,Dutch,Protestant,False
+LIP,Lippe,Recognized,Principality,Westphalia,Central Europe,North German,Protestant,True
+LIT,Lithuania,Recognized,Principality,Lithuania,Eastern Europe,Lithuanian,Catholic,False
+LNG,Loango,Decentralized,Principality,Congo,Equatorial Africa,Bakongo,Animist,True
+LOM,Lombardia,Recognized,Principality,Lombardy,Southern Europe,North Italian,Catholic,False
+LMW,Lomwe,Decentralized,Principality,Mocambique,East Africa,Lomwe,Animist,False
+ALT,Los Altos,Recognized,Principality,Guatemala,Central America,Central American,Catholic,False
+LOU,Louisiana Expand,Recognized,Principality,Louisiana,Great Plains,"Cajun, Afro-Antillean",Catholic,False
+LUA,Luang Prabang,Unrecognized,Principality,Laos,Indochina,Lao,Theravada,True
+LBA,Luba,Decentralized,Principality,Katanga,Equatorial Africa,Luba,Animist,True
+LUB,Lübeck,Recognized,City-State,Schleswig-Holstein,Central Europe,North German,Protestant,True
+LUC,Lucca,Recognized,Principality,Emilia,Southern Europe,North Italian,Catholic,True
+LND,Lunda,Decentralized,Principality,East Angola,Equatorial Africa,"Lunda, Ovimbundu",Animist,True
+LUO,Luo,Decentralized,Principality,Rift Valley,East Africa,Luo,Animist,True
+LUR,Luristan,Unrecognized,Principality,Luristan,Greater Persia,Luri,Shiite,False
+LUX,Luxembourg,Recognized,Grand Princ.,Wallonia,Western Europe,"Wallonian, North German",Catholic,True
+MAD,Madagascar,Unrecognized,Kingdom,North Madagascar,East Africa,Malagasy,Animist,True
+MGB,Maghreb,Unrecognized,Empire,Tunisia,North Africa,"Maghrebi, Amazigh, Bidan",Sunni,False
+MGD,Maguindanao,Unrecognized,Principality,Mindanao,Indonesia,Moro,Sunni,True
+MHR,Maharashtra,Unrecognized,Empire,Bombay,South India,Marathi,Hindu,False
+MAH,Mahra,Unrecognized,Principality,Yemen,Arabia,"Bedouin, Yemenite",Sunni,True
+MAI,Maimana,Unrecognized,Principality,Southern Turkestan,Greater Persia,"Uzbek, Turkmen, Tajik",Sunni,True
+MJT,Majerteen,Unrecognized,Principality,Somaliland,East Africa,Somali,Sunni,True
+MAK,Makran,Unrecognized,Principality,Baluchistan,Greater Persia,Baluchi,Sunni,True
+MKU,Makua,Decentralized,Principality,Mocambique,East Africa,Makua,Animist,False
+MLD,Maldives,Unrecognized,Principality,Ceylon,South India,Sinhala,Sunni,True
+MAL,Mali,Unrecognized,Kingdom,Western Mali,West Africa,"Bambara, Fulbe, Wolof, Mande",Animist,False
+MLT,Malta,Recognized,City-State,Malta,Southern Europe,Maltese,Catholic,False
+MCH,Manchuria,Unrecognized,Kingdom,Southern Jilin,Northeast Asia,Manchu,Confucian,False
+MDK,Mandinka,Decentralized,Principality,Guinea,West Africa,Mande,Sunni,True
+MNB,Mangbetu,Decentralized,Principality,Lualaba,Equatorial Africa,Fluvial Bantu,Animist,True
+MNC,Manica,Decentralized,Principality,Zambezia,East Africa,Shona,Animist,True
+MNP,Manipur,Unrecognized,Principality,Assam,North India,Manipuri,Hindu,True
+PAT,Mapuche,Decentralized,Principality,Patagonia,La Plata,Patagonian,Animist,True
+MRA,Mara,Decentralized,Principality,Queensland,Oceania,Aboriginal,Animist,True
+MRV,Maravi,Decentralized,Principality,Kazembe,East Africa,Chewa,Animist,True
+MRI,Mari El,Recognized,Principality,Cheboksary,Russia,Mari,Orthodox,False
+JOD,Marwar,Unrecognized,Principality,Rajputana,North India,Rajput,Hindu,True
+MSI,Masai,Decentralized,Principality,Rift Valley,East Africa,Maasai,Animist,True
+MAS,Mascara,Unrecognized,Principality,Oran,North Africa,"Maghrebi, Amazigh",Sunni,True
+MSK,Maseko,Decentralized,Principality,Zambezia,East Africa,Nguni,Animist,True
+MSH,Mashona,Decentralized,Principality,Zambezi,East Africa,Shona,Animist,True
+MSN,Massina,Unrecognized,Principality,Eastern Mali,West Africa,Fulbe,Sunni,True
+MAY,Maya,Unrecognized,Kingdom,Yucatán,Central America,Maya,Catholic,False
+MYI,Mayi,Decentralized,Principality,Queensland,Oceania,Aboriginal,Animist,False
+MYB,Mayurbhanj,Unrecognized,Principality,Orissa,North India,Oria,Hindu,True
+MAZ,Mazandaran,Unrecognized,Principality,Mazandaran,Greater Persia,Mazanderani,Shiite,False
+MEC,Mecklenburg,Recognized,Grand Princ.,Mecklenburg,Central Europe,North German,Protestant,True
+MST,Mecklenburg-Strelitz,Recognized,Grand Princ.,Mecklenburg,Central Europe,North German,Protestant,True
+MTC,Métis,Unrecognized,Principality,Manitoba,Canada,Métis,Catholic,False
+MEW,Mewar,Unrecognized,Principality,Rajputana,North India,Rajput,Hindu,True
+MEX,Mexico Expand,Recognized,Kingdom,México,Central America,Mexican,Catholic,True
+UOM,Michigan,Recognized,Principality,Michigan,Atlantic Coast,Yankee,Protestant,False
+MCO,Michoacán,Decentralized,Principality,Jalisco,Central America,Tarascan,Catholic,False
+MCR,Micronesia,Decentralized,Principality,East Micronesia,Oceania,Micronesian,Animist,True
+MJK,Mijikenda,Decentralized,Principality,Kenya,East Africa,Lacustrine Bantu,Animist,True
+MNG,Minas Gerais,Recognized,Principality,Minas Gerais,Brazil,Brazilian,Catholic,False
+MND,Mindanao,Decentralized,Principality,Mindanao,Indonesia,Lumad,Animist,True
+MDI,Mirndi,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,False
+MRN,Mirning,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,True
+MKT,Miskitia Expand,Unrecognized,Principality,Nicaragua,Central America,"Miskito, Afro-Caribbean",Protestant,True
+MOD,Modena,Recognized,Principality,Emilia,Southern Europe,North Italian,Catholic,True
+MOL,Moldavia Expand,Recognized,Principality,Moldavia,Balkans,Romanian,Orthodox,True
+MBS,Mombasa,Unrecognized,Principality,Kenya,East Africa,Swahili,Ibadi,True
+MGL,Mongolia Expand,Unrecognized,Kingdom,Urga,North China,Mongol,Gelugpa,False
+MON,Montenegro,Recognized,Principality,Montenegro,Balkans,Serbian,Orthodox,True
+MOR,Morocco,Unrecognized,Kingdom,Fez,North Africa,"Maghrebi, Amazigh",Sunni,True
+MOS,Mossi,Decentralized,Principality,Volta,West Africa,Mossi,Animist,True
+NCA,Mountain Republic,Recognized,Principality,North Caucasus,Russia,North Caucasian,Sunni,False
+MPH,Muang Phuan,Unrecognized,Principality,Laos,Indochina,Lao,Theravada,False
+MUI,Muisca,Decentralized,Principality,Cundinamarca,Gran Colombia,Muisca,Animist,False
+MSC,Muscogee,Unrecognized,Principality,Florida,Atlantic Coast,Muskogean,Protestant,False
+MTP,Mutapa,Decentralized,Principality,Zambezi,East Africa,Shona,Animist,True
+MYS,Mysore,Unrecognized,Principality,Mysore,South India,Kannada,Hindu,True
+MZB,Mzab,Decentralized,Principality,Sahara,North Africa,Amazigh,Ibadi,True
+NGA,Naga,Decentralized,Principality,Assam,North India,Naga,Animist,True
+NAG,Nagpur,Unrecognized,Principality,Central Provinces,North India,Marathi,Hindu,True
+NAM,Nama,Decentralized,Principality,Namaqualand,Southern Africa,Khoisan,Animist,True
+NAR,Narsinghpur,Unrecognized,Principality,Orissa,North India,Oria,Hindu,True
+NAS,Nassau,Recognized,Principality,Hesse,Central Europe,North German,Protestant,True
+NAL,Natalia Expand,Unrecognized,Principality,Zululand,Southern Africa,Boer,Protestant,False
+NRU,Nauru,Decentralized,Principality,Nauru,Oceania,Melanesian,Animist,True
+NVJ,Navajo,Decentralized,Principality,Arizona,Pacific Coast,Navajo,Animist,True
+NVL,Navajoland,Decentralized,Principality,Arizona,Pacific Coast,Navajo,Animist,False
+NAV,Navarra,Recognized,Kingdom,Basque Country,Southern Europe,Basque,Catholic,False
+NAW,Nawanagar,Unrecognized,Principality,Gujarat,North India,Gujarati,Hindu,True
+MTB,Ndebele,Decentralized,Principality,Zambezi,East Africa,"Nguni, Shona",Animist,True
+NEJ,Nejd,Unrecognized,Principality,Nejd,Arabia,Bedouin,Sunni,True
+NEP,Nepal,Unrecognized,Kingdom,Western Himalayas,Himalayas,Nepali,Hindu,True
+NET,Netherlands,Recognized,Kingdom,Holland,Western Europe,Dutch,Protestant,True
+ASA,New Africa,Recognized,Kingdom,Georgia,Atlantic Coast,Afro-American,Protestant,False
+NBS,New Brunswick,Colonial,Principality,Maritimes,Atlantic Coast,"Anglo-Canadian, Franco-Canadian",Protestant,True
+NEN,New England,Recognized,Grand Princ.,Massachusetts,Atlantic Coast,Yankee,Protestant,False
+NSW,New South Wales,Colonial,Principality,New South Wales,Oceania,Australian,Protestant,True
+NZL,New Zealand,Colonial,Principality,North Island,Oceania,Australian,Protestant,False
+NEW,Newfoundland,Colonial,Principality,Newfoundland,Canada,Anglo-Canadian,Protestant,False
+NGU,Ngarru,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,False
+NYR,Ngayarda,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,False
+NYP,Ngumpin-Yapa,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,True
+NTU,Ngāi Tahu,Decentralized,Principality,South Island,Oceania,Māori,Animist,True
+NTO,Ngāti Toa,Decentralized,Principality,North Island,Oceania,Māori,Animist,True
+NIC,Nicaragua,Recognized,Principality,Nicaragua,Central America,Central American,Catholic,False
+BLF,Niitsitapi,Decentralized,Principality,Alberta,Canada,Siouan,Animist,True
+NZP,Nimíipuu,Decentralized,Principality,Idaho,Pacific Coast,Nez Perce,Animist,True
+NNG,Noongar,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,True
+NCR,North Carolina,Recognized,City-State,North Carolina,Atlantic Coast,Dixie,Protestant,False
+NGF,North German Federation,Recognized,Kingdom,Brandenburg,Central Europe,North German,Protestant,False
+NPU,North Peru,Recognized,Principality,Lima,The Andes,South Andean,Catholic,True
+NOR,Norway,Recognized,Kingdom,Eastern Norway,Northern Europe,Norwegian,Protestant,True
+NVS,Nova Scotia,Colonial,Principality,Maritimes,Atlantic Coast,Anglo-Canadian,Protestant,True
+NBA,Nuba,Decentralized,Principality,Equatoria,Nile Basin,Nuba,Animist,False
+NUE,Nuer,Decentralized,Principality,Equatoria,Nile Basin,Nuer,Animist,True
+NNV,Nunavut,Unrecognized,Principality,Nunavut,Canada,Inuit,Animist,False
+NYL,Nyulnyulan,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,False
+OAX,Oaxaca,Decentralized,Principality,Oaxaca,Central America,"Zapotec, Mixtec",Catholic,False
+OCC,Occitania,Recognized,Principality,Languedoc,Southern Europe,Occitan,Catholic,False
+OGD,Ogaden,Decentralized,Principality,Oromia,East Africa,Somali,Sunni,True
+OLD,Oldenburg,Recognized,Grand Princ.,Hanover,Central Europe,North German,Protestant,True
+OMA,Oman,Unrecognized,Kingdom,Oman,Arabia,Bedouin,Ibadi,True
+OMO,Omo,Decentralized,Principality,Amhara,East Africa,Sidama,Animist,True
+ONT,Ontario,Colonial,Principality,Ontario,Canada,Anglo-Canadian,Protestant,True
+CCM,O’odham Country,Decentralized,Principality,Chihuahua,Central America,O’odham,Animist,False
+ORA,Oranje Expand,Unrecognized,Principality,Transorangia,Southern Africa,Boer,Protestant,True
+BUN,Orchha,Unrecognized,Principality,Bundelkhand,North India,Bundeli,Hindu,True
+ORG,Oregon Expand,Colonial,Principality,Oregon,Pacific Coast,"Yankee, Anglo-Canadian",Protestant,True
+ORN,Orinoco,Decentralized,Principality,Miranda,Gran Colombia,Cariban,Animist,False
+ORI,Orissa,Unrecognized,Kingdom,Orissa,North India,Oria,Hindu,False
+ORM,Orma,Decentralized,Principality,Kenya,East Africa,Oromo,Animist,True
+OZH,Orta Zhuz,Unrecognized,Principality,Semipalatinsk,Central Asia,Kazakh,Sunni,True
+OVB,Ovambo,Decentralized,Principality,Hereroland,Southern Africa,Kavango Bantu,Animist,True
+OVM,Ovimbundu,Decentralized,Principality,South Angola,Equatorial Africa,Ovimbundu,Animist,True
+OYO,Oyo,Unrecognized,Principality,Yoruba States,West Africa,Yoruba,Animist,True
+PAA,Paakintyi,Decentralized,Principality,New South Wales,Oceania,Aboriginal,Animist,True
+PAK,Pakistan,Unrecognized,Empire,Sindh,North India,"Kashmiri, Punjabi, Sindi, Baluchi, Pashtun",Sunni,False
+PLP,Palanpur,Unrecognized,Principality,Gujarat,North India,"Gujarati, Pathan",Sunni,True
+PAL,Palestine,Unrecognized,Principality,Near East,Arabia,Mashriqi,Sunni,False
+PMA,Pama,Decentralized,Principality,Queensland,Oceania,Aboriginal,Animist,True
+PNM,Panama,Recognized,Principality,Panama,Central America,Central American,Catholic,False
+BNN,Pannakwati,Decentralized,Principality,Idaho,Pacific Coast,Paiute,Animist,True
+PPU,Papua,Decentralized,Principality,Eastern New Guinea,Indonesia,Melanesian,Animist,True
+PRG,Paraguay,Recognized,Principality,Bajo Paraguay,La Plata,"Platinean, Guarani",Catholic,True
+PRC,Paris Commune,Recognized,Empire,Île-de-France,Western Europe,French,Catholic,False
+PAR,Parma,Recognized,Principality,Emilia,Southern Europe,North Italian,Catholic,True
+PTA,Patiala,Unrecognized,Principality,Punjab Hills,North India,Punjabi,Sikh,True
+PTN,Patna,Unrecognized,Principality,Orissa,North India,Oria,Hindu,True
+PAU,Paulistânia,Recognized,Principality,São Paulo,Brazil,Paulista,Catholic,False
+PWN,Pawnee,Decentralized,Principality,Nebraska,Great Plains,Caddoan,Animist,True
+PDI,Pedi,Decentralized,Principality,Transvaal,Southern Africa,Sotho,Animist,True
+PRK,Perak,Unrecognized,Principality,Malaya,Indochina,Malay,Sunni,True
+PRM,Perm,Unrecognized,Principality,Perm,Russia,Ugrian,Animist,False
+PER,Persia,Unrecognized,Empire,Irak-i-Ajami,Greater Persia,Persian,Shiite,True
+PEU,Peru,Recognized,Kingdom,Lima,The Andes,South Andean,Catholic,False
+PBC,Peru-Bolivia,Recognized,Empire,La Paz,The Andes,South Andean,Catholic,False
+PHI,Philippines,Colonial,Kingdom,Luzón,Indonesia,"Filipino Mestizo, Tagalog, Ilocano, Visayan Starts with Spanish",Catholic,True
+PHL,Philippolis Expand,Unrecognized,Principality,Transorangia,Southern Africa,Griqua,Protestant,True
+KYN,Pilbara,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,True
+PNI,Piratini Expand,Recognized,Principality,Rio Grande do Sul,Brazil,Sulista,Catholic,True
+POL,Poland,Recognized,Kingdom,Warszawa,Eastern Europe,Polish,Catholic,False
+PLC,Poland-Lithuania,Recognized,Empire,West Galicia,Eastern Europe,"Polish, Lithuanian",Catholic,False
+PNS,Polynesia Expand,Unrecognized,Empire,Hawaiian Islands,Oceania,"Hawaiian, Māori, Melanesian, Polynesian, Micronesian, Yuanzhumin",Protestant,False
+POM,Pomerania,Recognized,Principality,Pomerania,Central Europe,North German,Protestant,False
+PON,Pontianak,Unrecognized,Principality,West Borneo,Indonesia,Bornean,Sunni,True
+POR,Portugal,Recognized,Kingdom,Estremadura,Southern Europe,Portuguese,Catholic,True
+PRU,Prussia,Recognized,Kingdom,Brandenburg,Central Europe,North German,Protestant,True
+PUD,Pudukottai,Unrecognized,Principality,Carnatic,South India,Tamil,Hindu,True
+PUE,Pueblo,Unrecognized,Principality,New Mexico,Great Plains,Pueblo,Animist,False
+PCO,Puerto Rico,Colonial,Principality,Porto Rico,Central America,Caribeño,Catholic,True
+PAN,Punjab,Unrecognized,Kingdom,Punjab,North India,Punjabi,Sikh,True
+QIA,Qian,Unrecognized,Principality,Western Guangdong,South China,Miao,Animist,False
+QUE,Quebec,Colonial,Principality,Quebec,Canada,Franco-Canadian,Catholic,True
+QWR,Qwara,Unrecognized,Principality,Gonder,East Africa,Amhara,Oriental Orthodox,True
+RAJ,Rajputana,Unrecognized,Kingdom,Rajputana,North India,Rajput,Hindu,False
+RGB,Reguibat,Decentralized,Principality,West Sahara,North Africa,Bidan,Sunni,True
+BAG,Rewah,Unrecognized,Principality,Bundelkhand,North India,Bagheli,Hindu,True
+RHE,Rhineland,Recognized,Principality,North Rhine,Western Europe,North German,Protestant,False
+PLT,Rio de la Plata Expand,Recognized,Empire,Buenos Aires,La Plata,Platinean,Catholic,False
+RIO,Río Grande,Recognized,Principality,Río Grande,Central America,Mexican,Catholic,False
+ROM,Romania,Recognized,Kingdom,Wallachia,Balkans,Romanian,Orthodox,False
+PAP,Rome Expand,Recognized,Kingdom,Lazio,Southern Europe,"South Italian, North Italian",Catholic,True
+RUS,Russia Expand,Recognized,Empire,Ingria,Russia,Russian,Orthodox,True
+RWD,Rwanda,Unrecognized,Principality,Tanganyika,East Africa,Ruanda,Animist,True
+RYU,Ryukyu,Unrecognized,Kingdom,Ryukyu Islands,Northeast Asia,Ryukyuan,Confucian,True
+SAH,Sahrawi,Decentralized,Principality,West Sahara,North Africa,Bidan,Sunni,False
+SKY,Sakuye,Decentralized,Principality,Kenya,East Africa,Oromo,Animist,True
+SMB,Sambas,Unrecognized,Principality,West Borneo,Indonesia,Bornean,Sunni,True
+SAN,San,Decentralized,Principality,Botswana,Southern Africa,Khoisan,Animist,True
+RSM,San Marco Expand,Recognized,Principality,Lombardy,Southern Europe,North Italian,Catholic,False
+SNG,Sangu,Decentralized,Principality,Rufiji,East Africa,Lacustrine Bantu,Animist,True
+CTR,Santa Catarina Expand,Recognized,Principality,Santa Catarina,Brazil,Sulista,Catholic,False
+DOM,Santo Domingo,Recognized,Principality,Santo Domingo,Central America,"Caribeño, Afro-Caribeño",Catholic,False
+SMI,Sapmi,Unrecognized,City-State,Northern Norway,Northern Europe,Sámi,Protestant,False
+SRA,Sara,Decentralized,Principality,Ubangi-Shari,Equatorial Africa,Sara,Animist,False
+SAR,Sardinia-Piedmont,Recognized,Kingdom,Piedmont,Southern Europe,North Italian,Catholic,True
+SAT,Satara,Unrecognized,Principality,Bombay,South India,Marathi,Hindu,True
+SAV,Savoy,Recognized,Principality,Savoy,Occitania,Franco-Provençal,Catholic,False
+COB,Saxe-Coburg-Gotha,Recognized,Principality,Saxony,Central Europe,North German,Protestant,True
+MEI,Saxe-Meiningen,Recognized,Principality,Saxony,Central Europe,North German,Protestant,True
+WEI,Saxe-Weimar,Recognized,Grand Princ.,Saxony,Central Europe,North German,Protestant,True
+SAX,Saxony,Recognized,Kingdom,Saxony,Central Europe,North German,Protestant,True
+SCA,Scandinavia Expand,Recognized,Empire,Svealand,Northern Europe,"Swedish, Norwegian, Danish, Icelandic",Protestant,False
+SCN,Scania,Recognized,Principality,Scania,Northern Europe,Swedish,Protestant,False
+SCM,Schaumburg-Lippe,Recognized,Principality,Westphalia,Central Europe,North German,Protestant,True
+SCH,Schleswig,Recognized,Principality,Schleswig-Holstein,Central Europe,"North German, Danish",Protestant,True
+SCW,Schwarzburg,Recognized,Principality,Saxony,Central Europe,North German,Protestant,True
+SCO,Scotland,Recognized,Kingdom,Lowlands,Western Europe,"Scottish, Gael",Protestant,False
+SGU,Segou,Unrecognized,Principality,Western Mali,West Africa,Bambara,Animist,True
+SEL,Selangor,Unrecognized,Principality,Malaya,Indochina,Malay,Sunni,True
+SLS,Séliš,Decentralized,Principality,Montana,Great Plains,Salish,Animist,True
+SLK,Selk’nam,Decentralized,Principality,Araucania,La Plata,Patagonian,Animist,True
+SNA,Sena,Decentralized,Principality,Mocambique,East Africa,Sena,Animist,False
+SER,Serbia,Recognized,Kingdom,Weestern Serbia,Balkans,Serbian,Orthodox,True
+SRR,Serer,Decentralized,Principality,Senegal,West Africa,Fulbe,Animist,True
+SHS,Shan Expand,Unrecognized,Principality,Shan States,Indochina,Shan,Theravada,True
+SHA,Shandong,Unrecognized,Kingdom,Shandong,North China,Han,Confucian,False
+SHN,Shanxi,Unrecognized,Kingdom,Shanxi,North China,Han,Confucian,False
+SHW,Shewa,Unrecognized,Principality,Oromia,East Africa,"Amhara, Oromo",Oriental Orthodox,True
+SAK,Siak,Unrecognized,Principality,North Sumatra,Indonesia,Sumatran,Sunni,True
+SIA,Siam,Unrecognized,Kingdom,Bangkok,Indochina,Thai,Theravada,True
+SIB,Siberia,Unrecognized,Kingdom,Tomsk,Siberia,"Yakut, Siberian, Inuit, Buryat",Orthodox,False
+SIH,Sichuan,Unrecognized,Kingdom,Sichuan,South China,Han,Confucian,False
+SDM,Sidamo,Unrecognized,Principality,Amhara,East Africa,Sidama,Oriental Orthodox,True
+SIL,Sierra Leone,Colonial,Principality,Sierra Leone,West Africa,English,Protestant,True
+SIK,Sikkim,Unrecognized,Principality,Eastern Himalayas,Himalayas,Tibetan,Gelugpa,True
+SIN,Sindh,Unrecognized,Principality,Sindh,North India,Sindi,Sunni,True
+STG,Sintang,Unrecognized,Principality,West Borneo,Indonesia,Bornean,Sunni,True
+SCT,Sip Song Chau Tai,Decentralized,Principality,Tonkin,Indochina,Lao,Animist,True
+SLV,Slovakia,Recognized,Principality,Slovakia,Balkans,Slovak,Catholic,False
+SLO,Slovenia,Recognized,Principality,Slovenia,Balkans,Slovene,Catholic,False
+SOK,Sokoto,Unrecognized,Kingdom,Hausaland,West Africa,"Hausa, Fulbe",Sunni,True
+SRB,Sorbia,Recognized,Principality,Saxony,Central Europe,Sorb,Catholic,False
+SAF,South Africa Expand,Colonial,Kingdom,Cape Colony,Southern Africa,English,Protestant,True
+SAS,South Australia,Colonial,Principality,South Australia,Oceania,Australian,Protestant,True
+SCR,South Carolina,Recognized,City-State,South Carolina,Atlantic Coast,Dixie,Protestant,False
+SGF,South German Federation,Recognized,Kingdom,Bavaria,Central Europe,South German,Catholic,False
+SPU,South Peru,Recognized,Principality,Ica,The Andes,South Andean,Catholic,True
+SPA,Spain,Recognized,Kingdom,New Castile,Southern Europe,Spanish,Catholic,True
+CEY,Sri Lanka,Unrecognized,Principality,Ceylon,South India,Sinhala,Theravada,False
+SUD,Sudan,Unrecognized,Kingdom,Blue Nile Basin,Nile Basin,"Sudanese, Beja, Bedouin",Sunni,False
+SLW,Sulawesi,Decentralized,Principality,Celebes,Indonesia,Moluccan,Sunni,True
+SUL,Sulu,Unrecognized,Principality,Mindanao,Indonesia,Moro,Sunni,True
+SRK,Surakarta,Unrecognized,Principality,Central Java,Indonesia,Javan,Sunni,True
+SUR,Surguja,Unrecognized,Principality,Bundelkhand,North India,Chhattisgarhi,Hindu,True
+SSU,Susu,Decentralized,Principality,Guinea,West Africa,Mande,Sunni,True
+SWT,Swat,Unrecognized,Principality,Pashtunistan,Greater Persia,Pashtun,Sunni,False
+SWZ,Swaziland,Unrecognized,Principality,Transvaal,Southern Africa,Nguni,Animist,True
+SWE,Sweden,Recognized,Kingdom,Svealand,Northern Europe,Swedish,Protestant,True
+SWI,Switzerland,Recognized,Kingdom,West Switzerland,Central Europe,"Alemannic, Franco-Provençal",Protestant,True
+SYR,Syria,Unrecognized,Principality,Syria,Near East,Mashriqi,Sunni,False
+OUA,Tagant,Decentralized,Principality,Inner Mauritania,West Africa,Bidan,Sunni,True
+PLY,Tahiti,Unrecognized,Principality,Tahiti,Oceania,Polynesian,Protestant,True
+TJI,Tajikistan,Recognized,Grand Princ.,Tajikistan,Central Asia,Tajik,Sunni,False
+TAS,Tasmania,Colonial,Principality,Victoria,Oceania,Australian,Protestant,True
+TAR,Tatarstan,Recognized,Principality,Kazan,Russia,Tatar,Sunni,False
+TWT,Tawantinsuyu,Unrecognized,Kingdom,Lima,The Andes,Quechua,Catholic,False
+THL,Tehuelche,Decentralized,Principality,Patagonia,La Plata,Patagonian,Animist,True
+TKE,Teke,Decentralized,Principality,Congo,Equatorial Africa,Bakongo,Animist,True
+TEK,Tekna,Decentralized,Principality,Inner Morocco,North Africa,Bidan,Sunni,True
+TMN,Temne,Decentralized,Principality,Sierra Leone,West Africa,Kissi,Animist,True
+TEX,Texas,Recognized,Principality,Texas,Great Plains,Dixie,Protestant,True
+TIB,Tibet,Unrecognized,Kingdom,Lhasa,Himalayas,Tibetan,Gelugpa,True
+TID,Tidore,Unrecognized,Principality,Moluccas,Indonesia,Moluccan,Sunni,True
+TGR,Tigray,Unrecognized,Principality,Amhara,East Africa,"Tigray, Amhara",Oriental Orthodox,True
+TIP,Tipperah,Decentralized,Principality,Assam,North India,Lushai,Animist,True
+TIR,Tiris,Decentralized,Principality,Mauritania,West Africa,Haratin,Sunni,False
+TIV,Tivland,Decentralized,Principality,Nigeria,West Africa,Tiv,Animist,False
+TOB,Toba,Unrecognized,Principality,North Sumatra,Indonesia,Batak,Animist,False
+TNG,Tonga,Decentralized,Principality,Tonga,Oceania,Polynesian,Animist,True
+TPS,Toposa,Decentralized,Principality,Equatoria,Nile Basin,Nilotic,Animist,True
+TUG,Touggourt,Unrecognized,Principality,East Sahara,North Africa,Amazigh,Sunni,True
+CAU,Transcaucasia,Recognized,Empire,Tiflis,Greater Persia,"Azerbaijani, Armenian, Georgian",Shiite,False
+TRN,Transvaal Expand,Unrecognized,Principality,Transvaal,Southern Africa,Boer,Protestant,True
+TRS,Transylvania,Recognized,Principality,Southern Transylvania,Balkans,"Szekler, Hungarian, Romanian, South German Starts without Romanian",Catholic,True
+TRZ,Trarza,Decentralized,Principality,Mauritania,West Africa,Bidan,Sunni,True
+TRA,Travancore,Unrecognized,Principality,Malabar,South India,Malayalam,Hindu,True
+TRE,Trieste,Recognized,Principality,Istria,Southern Europe,North Italian,Catholic,False
+TRI,Tripolitania,Unrecognized,Principality,Tripoli,North Africa,Maghrebi,Sunni,True
+ABU,Trucial States,Unrecognized,Principality,Trucial Coast,Arabia,Bedouin,Sunni,True
+TSW,Tswana Expand,Decentralized,Principality,Botswana,Southern Africa,Tswana,Animist,True
+TUA,Tuat,Decentralized,Principality,Sahara,North Africa,Amazigh,Sunni,True
+TBI,Tubu,Decentralized,Principality,Chad,Equatorial Africa,Tubu,Sunni,True
+TGI,Tungi,Unrecognized,Principality,Mocambique,East Africa,Swahili,Sunni,True
+TNS,Tungus,Unrecognized,Principality,Upper Yeniseysk,Siberia,Siberian,Animist,False
+TUN,Tunis,Unrecognized,Kingdom,Tunisia,North Africa,Maghrebi,Sunni,True
+TPI,Tupinamba,Decentralized,Principality,Bahia,Brazil,Tupinamba,Animist,False
+TRK,Turkana,Decentralized,Principality,Rift Valley,East Africa,"Nilotic, Maasai",Animist,True
+TRH,Turkestan,Unrecognized,Empire,Uzbekia,Central Asia,"Uzbek, Kyrgyz, Kazakh, Turkmen, Tajik, Uighur",Sunni,False
+TUR,Turkey,Recognized,Empire,Eastern Thrace,Balkans,Turkish,Sunni,True
+TRM,Turkmenia,Decentralized,Principality,Turkmenia,Central Asia,Turkmen,Sunni,True
+TRC,Turkmenistan,Recognized,Principality,Turkmenia,Central Asia,Turkmen,Sunni,False
+TIS,Turtle Island,Unrecognized,Empire,Oklahoma,Great Plains,"Cherokee, Iroquoian, Siouan",Protestant,False
+TUS,Tuscany,Recognized,Principality,Tuscany,Southern Europe,North Italian,Catholic,True
+TUV,Tuva,Unrecognized,Principality,Tuva,Siberia,Tuvan,Gelugpa,False
+SIC,Two Sicilies,Recognized,Kingdom,Campania,Southern Europe,South Italian,Catholic,True
+UDM,Udmurtia,Recognized,Principality,Vyatka,Russia,Udmurt,Orthodox,False
+UKR,Ukraine,Recognized,Kingdom,Kyiv,Eastern Europe,Ukrainian,Orthodox,False
+ULS,Ulster,Recognized,Principality,Ulster,Western Europe,"Scottish, Irish",Protestant,False
+ULT,Ulta,Decentralized,Principality,Sakhalin,Northeast Asia,Siberian,Animist,True
+ULR,Uluru,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,False
+UZH,Uly Zhuz,Unrecognized,Principality,Akmolinsk,Central Asia,Kazakh,Sunni,True
+UBD,United Baltic Provinces,Recognized,Grand Princ.,South Livonia,Eastern Europe,"Latvian, Estonian, Lithuanian Starts with East German and Russian",Protestant,True
+UNL,United Netherlands,Recognized,Empire,Holland,Western Europe,"Dutch, Flemish, Wallonian",Protestant,False
+UNT,United Tribes,Unrecognized,Principality,North Island,Oceania,Māori,Protestant,True
+NYM,Unyamwezi,Decentralized,Principality,Tanganyika,East Africa,Nyamwezi,Animist,True
+URL,Ural,Recognized,Principality,Ural,Siberia,Russian,Orthodox,False
+URU,Uruguay Expand,Recognized,Principality,Uruguay,Brazil,Platinean,Catholic,True
+SKM,Usukuma,Decentralized,Principality,Tanganyika,East Africa,Sukuma,Sunni,True
+UTE,Ute,Decentralized,Principality,Utah,Pacific Coast,Paiute,Animist,True
+UTR,Utetera,Unrecognized,Principality,Lualaba,Equatorial Africa,Swahili,Ibadi,False
+UYA,Uyao,Decentralized,Principality,Mocambique,East Africa,Yao,Animist,False
+XIN,Uyghuristan,Unrecognized,Kingdom,Tarim Basin,Central Asia,Uighur,Sunni,False
+UZB,Uzbekistan,Recognized,Grand Princ.,Fergana,Central Asia,Uzbek,Sunni,False
+VNT,Vanuatu,Decentralized,Principality,Vanuatu,Oceania,Melanesian,Animist,True
+VND,Venda,Decentralized,Principality,Transvaal,Southern Africa,Sotho,Animist,True
+VNZ,Venezuela,Recognized,Kingdom,Miranda,Gran Colombia,North Andean,Catholic,True
+VEN,Venice Expand,Recognized,Principality,Venetia,Southern Europe,North Italian,Catholic,False
+VIE,Vientiane,Unrecognized,Principality,Laos,Indochina,Lao,Theravada,False
+WAD,Wadai,Unrecognized,Principality,Waddai,Equatorial Africa,Fur,Sunni,True
+WKB,Waka-Gabi,Decentralized,Principality,Queensland,Oceania,Aboriginal,Animist,True
+WLD,Waldeck,Recognized,Principality,Hesse,Central Europe,North German,Protestant,True
+WLS,Wales,Recognized,Principality,Wales,Western Europe,Welsh,Protestant,False
+WAL,Wallachia Expand,Recognized,Principality,Wallachia,Balkans,Romanian,Orthodox,True
+WLL,Wallonia,Recognized,Principality,Wallonia,Western Europe,Wallonian,Catholic,False
+WRD,Wardaman,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,False
+WSG,Warsangali,Unrecognized,Principality,Somaliland,East Africa,Somali,Sunni,True
+WYU,Wayuu,Decentralized,Principality,Antioquia,Gran Colombia,Guajiro,Catholic,False
+WLG,Welega,Unrecognized,Principality,Amhara,East Africa,Oromo,Oriental Orthodox,True
+WLO,Wello,Unrecognized,Principality,Amhara,East Africa,Amhara,Oriental Orthodox,False
+WIN,West Indies,Recognized,Kingdom,West Indies,Central America,Afro-Caribbean,Protestant,False
+WAS,Western Australia,Colonial,Principality,Western Australia,Oceania,Australian,Protestant,True
+WES,Westphalia,Recognized,Principality,Westphalia,Central Europe,North German,Protestant,False
+WDJ,Wiradjuri,Decentralized,Principality,New South Wales,Oceania,Aboriginal,Animist,True
+WTU,Witu,Unrecognized,Principality,Kenya,East Africa,Swahili,Sunni,True
+WLT,Wolaita,Unrecognized,Principality,Amhara,East Africa,Sidama,Oriental Orthodox,True
+WRR,Worrorra,Decentralized,Principality,Western Australia,Oceania,Aboriginal,Animist,True
+WUR,Württemberg,Recognized,Kingdom,Württemberg,Central Europe,South German,Protestant,True
+XHO,Xhosa,Decentralized,Principality,Eastern Cape,Southern Africa,Xhosa,Animist,True
+XIB,Xibei,Unrecognized,Kingdom,Ningxia,North China,"Han, Tibetan",Confucian,False
+YKA,Yaka,Decentralized,Principality,Lower Congo,Equatorial Africa,"Bakongo, Lunda",Animist,True
+YAK,Yakutia,Unrecognized,Principality,Yakutsk,Siberia,Yakut,Orthodox,False
+SML,Yat’siminoli,Decentralized,Principality,Florida,Atlantic Coast,Muskogean,Protestant,True
+YEM,Yemen,Unrecognized,Kingdom,Yemen,Arabia,"Yemenite, Bedouin",Shiite,False
+YOG,Yogyakarta,Unrecognized,Principality,Central Java,Indonesia,Javan,Sunni,True
+YGU,Yolngu,Decentralized,Principality,Northern Territory,Oceania,Aboriginal,Animist,True
+YYT,Yorta Yorta,Decentralized,Principality,Victoria,Oceania,Aboriginal,Animist,False
+YUZ,Yuanzhumin,Unrecognized,Principality,Formosa,South China,Yuanzhumin,Animist,False
+YUC,Yucatán,Recognized,Principality,Yucatán,Central America,Mexican,Catholic,False
+YUE,Yue,Unrecognized,Principality,Western Guangdong,South China,Yue,Confucian,False
+YUG,Yugoslavia,Recognized,Empire,Western Serbia,Balkans,"Serbian, Croatian, Slovene, Bosniak, Bulgarian",Orthodox,False
+YUN,Yunnan,Unrecognized,Principality,Yunnan,South China,Yi,Animist,False
+YUR,Yura,Decentralized,Principality,South Australia,Oceania,Aboriginal,Animist,True
+ZAN,Zanzibar,Unrecognized,Principality,Zanzibar,East Africa,Swahili,Sunni,False
+ZHI,Zhili,Unrecognized,Kingdom,Hebei,North China,Han,Confucian,False
+ZIM,Zimbabwe,Unrecognized,Kingdom,Zambezia,East Africa,"Shona, Nguni",Animist,False
+ZUL,Zulu,Unrecognized,Kingdom,Zululand,Southern Africa,Zulu,Animist,True
+ZWY,Zuwayya,Decentralized,Principality,Cyrenaica,North Africa,Bedouin,Sunni,True

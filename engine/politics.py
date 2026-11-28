@@ -85,6 +85,16 @@ def apply_government_bonus(country, player_tag=None, game_state=None):
             
     country.prestige += prestige_gain
 
+    # Tier-based adjustments
+    tier = getattr(country, "country_tier", "City-State")
+    if tier == "Empire":
+        country.prestige += 0.5
+    elif tier == "Kingdom":
+        country.prestige += 0.2
+    elif tier in ("Principality", "Grand Princ."):
+        # Slight tax rate discount for local princes
+        country.tax_rate = max(0.05, country.tax_rate - 0.02)
+
 
 def monthly_politics_tick(countries: dict, player_tag: str, game_state=None):
     for tag, country in countries.items():

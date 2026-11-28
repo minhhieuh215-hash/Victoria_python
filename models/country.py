@@ -9,6 +9,14 @@ class Country:
         self.country_type = country_type    # recognized / colonial / decentralized / unrecognized
         self.government   = "default"       # chế độ chính phủ
 
+        # Wiki details
+        self.wiki_name = tag
+        self.country_tier = "City-State"
+        self.capital = "Không rõ"
+        self.cultures = "Không rõ"
+        self.state_religion = "Không rõ"
+        self.exists_1836 = True
+
         # Kinh tế
         self.gdp          = 0.0    # triệu £
         self.treasury     = 100.0  # tiền mặt
@@ -17,9 +25,11 @@ class Country:
         # Dân số (triệu)
         self.population   = 0.0
 
-        # Quân sự
+        # Quân sự & Danh tiếng xấu (Infamy kiểu Victoria 3)
         self.army_size    = 0      # nghìn quân
         self.prestige     = 0.0
+        self.infamy       = 0.0    # 0..200 (0-25 Đáng kính, 25-50 Tai tiếng, 50-100 Khét tiếng, 100+ Kẻ bị ruồng bỏ)
+        self.infamy_log   = []
 
         # Ngoại giao
         self.relations    = {}     # { TAG: int(-100..100) }
@@ -59,6 +69,8 @@ class Country:
         # Politics
         self.interest_groups = []  # Active interest groups
         self.laws = {}  # {law_name: enacted}
+        self.active_laws = {}  # active laws dict used by UI
+
         
         # Military
         self.conscription = 0.0

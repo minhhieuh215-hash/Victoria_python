@@ -2,7 +2,7 @@
 SCREEN_W = 1280
 SCREEN_H = 720
 FPS      = 60
-TITLE    = "Victoria 3 — Simple Engine"
+TITLE    = "VICTORIA"
 
 # ── Camera ──
 ZOOM_MAX = 6.0

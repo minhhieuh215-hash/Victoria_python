@@ -28,9 +28,19 @@ def main():
 
     # Filter countries: only keep those that own provinces in 1836, starting subjects, or special cases
     starting_subjects = {
-        "GBR": ["CAN", "AST", "CEY"],
+        "GBR": ["AST", "NSW", "WAS", "SAS", "TAS", "CEY", "BCE", "CAN", "HBC", "QUE", "ONT", "NBS", "NVS", "ORG", "MKT", "BIC"],
+        "BIC": [
+            "AWA", "HYD", "MYS", "NAG", "TRA", "COC", "BAS", "GWA", "IND", "BHO",
+            "BUN", "BAG", "JHN", "SUR", "JAS", "JAI", "BIK", "ALW", "MEW", "JOD",
+            "KOT", "BER", "JUN", "NAW", "IDA", "DHA", "KUT", "BHV", "PLP", "MYB",
+            "PTN", "NAR", "JEY", "KNO", "KHP", "SAT", "PUD", "PTA", "GAR", "BHW", "MUG",
+        ],
+        "CHI": ["TIB", "KOR"],
+        "SIA": ["CMI", "CHP"],
         "FRA": ["ALD"],
-        "SPA": ["CUB"],
+        "SPA": ["CUB", "PHI"],
+        "NET": ["DEI"],
+        "USA": ["ITR"],
     }
     
     starting_owners = set()
@@ -49,12 +59,6 @@ def main():
     countries_data = {tag: color for tag, color in countries_data.items() if tag in allowed_tags}
     countries_full = {tag: info for tag, info in countries_full.items() if tag in allowed_tags}
 
-    starting_subjects = {
-        "GBR": ["CAN", "AST", "CEY","MKT"],
-        "FRA": ["ALD"],
-        "SPA": ["CUB"],
-        "USA": ["ITR"],
-    }
     for overlord_tag, subject_tags in starting_subjects.items():
         if overlord_tag in countries_obj:
             for s_tag in subject_tags:
