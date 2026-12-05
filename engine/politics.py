@@ -75,13 +75,11 @@ def apply_government_bonus(country, player_tag=None, game_state=None):
     prestige_gain = gov["prestige_gain"]
     difficulty = getattr(game_state, 'difficulty', 'normal')
     if player_tag and country.tag == player_tag:
-        if difficulty == 'easy':
-            prestige_gain *= 1.2
-        elif difficulty == 'hard':
-            prestige_gain *= 0.8
+        if difficulty == 'hard':
+            prestige_gain *= 0.85
     else:
         if difficulty == 'hard':
-            prestige_gain *= 1.2
+            prestige_gain *= 1.15
             
     country.prestige += prestige_gain
 

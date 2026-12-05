@@ -54,16 +54,17 @@ def ensure_company_config(country):
 
 
 def apply_building_instant_effects(country, btype):
-    """Áp dụng hiệu ứng tức thì khi hoàn thành xây 1 công trình (dùng chung cho thủ công & công ty tự xây)."""
+    """Áp dụng hiệu ứng tức thì khi hoàn thành xây 1 công trình (tự dừng tuyển khi đạt Trần Học thuyết hoặc khi tắt Tự tuyển!)."""
+    from engine.army_system import add_army_respecting_cap
     if btype == "barracks":
-        country.army_size += 3000
+        add_army_respecting_cap(country, 2500, is_auto=True)
     elif btype == "military_academy":
-        country.army_size += 4000
+        add_army_respecting_cap(country, 3000, is_auto=True)
         country.prestige += 5
     elif btype == "supply_depot":
-        country.army_size += 1500
+        add_army_respecting_cap(country, 1500, is_auto=True)
     elif btype == "arms_industry":
-        country.army_size += 2000
+        add_army_respecting_cap(country, 1500, is_auto=True)
     elif btype == "school":
         country.literacy = min(1.0, country.literacy + 0.008)
     elif btype == "university":
@@ -87,18 +88,29 @@ def run_company_auto_build(country, game_state):
         return []
 
     reserve = int(getattr(country, "auto_build_reserve", 300))
-    max_builds = int(getattr(country, "auto_build_max_per_turn", 2))
+    raw_max = int(getattr(country, "auto_build_max_per_turn", 0))
+    # raw_max == 0 nghĩa là "Tối đa": tận dụng TRIỆT ĐỂ toàn bộ ngân sách dư trên mức dự trữ (tối đa 60 công trình/lượt)!
+    unlimited_mode = (raw_max <= 0)
+    max_builds = 60 if unlimited_mode else raw_max
 
-    # Luật Tự do Thị trường (Laissez-Faire) giảm 15% chi phí xây dựng cho công ty tư nhân!
+    # Luật Tự do Thị trường (Laissez-Faire) & Công nghệ giảm chi phí xây dựng!
+    from engine.technology import get_tech_modifiers
+    from engine.army_system import get_army_force_limit
     econ_law = getattr(country, "active_laws", {}).get("Economic System", "")
-    cost_mult = 0.85 if econ_law == "Laissez-Faire" else (0.92 if econ_law == "Interventionism" else 1.0)
-    if econ_law == "Laissez-Faire":
-        max_builds += 1
+    tech_b_disc = get_tech_modifiers(country).get("build_cost_mult", 0.0)
+    cost_mult = max(0.65, (0.85 if econ_law == "Laissez-Faire" else (0.92 if econ_law == "Interventionism" else 1.0)) + tech_b_disc)
+    if econ_law == "Laissez-Faire" and not unlimited_mode:
+        max_builds += 2
+
+    fl_ab = get_army_force_limit(country)
+    skip_barracks = (country.army_size >= int(fl_ab["target_cap"] * 0.90))
 
     active_btypes = []
     for cdef in COMPANY_DEFS:
         if country.auto_build_companies.get(cdef["id"], False):
             for bt in cdef["btypes"]:
+                if bt == "barracks" and skip_barracks:
+                    continue
                 if bt in _BUILDING_BY_TYPE:
                     active_btypes.append((cdef["name"], _BUILDING_BY_TYPE[bt]))
 
@@ -113,8 +125,8 @@ def run_company_auto_build(country, game_state):
         if budget < 50:
             break
 
-        # Ưu tiên bang có ít công trình nhất & công trình chưa xây (cấp 0) trước!
-        candidates = []
+        # Ưu tiên tuyệt đối các bang còn ít / 0 công trình (vd Brunswick, Mecklenburg) & công trình chưa xây!
+        best_cand = None
         for st in owned_states:
             st_total = sum(b.level for b in getattr(st, "buildings", []))
             for cname, binfo in active_btypes:
@@ -125,18 +137,16 @@ def run_company_auto_build(country, game_state):
                 cur_lvl = sum(b.level for b in st.get_buildings_by_type(btype))
                 if cur_lvl >= binfo["max_lvl"]:
                     continue
-                # Điểm ưu tiên: chưa có công trình này (cur_lvl == 0) + bang còn ít công trình
-                priority = (0 if cur_lvl == 0 else 20 + cur_lvl * 10) + st_total * 2
-                candidates.append((priority, cost, st, binfo, cname))
+                # Bang ít công trình hơn & công trình cấp thấp hơn luôn được ưu tiên tuyệt đối
+                priority = (st_total * 3) + (0 if cur_lvl == 0 else 18 + cur_lvl * 12)
+                cand = (priority, cost, st, binfo, cname)
+                if best_cand is None or (cand[0], cand[1]) < (best_cand[0], best_cand[1]):
+                    best_cand = cand
 
-        if not candidates:
+        if best_cand is None:
             break
 
-        candidates.sort(key=lambda x: (x[0], x[1]))
-        # Chọn trong top 3 ứng viên tốt nhất để phân bổ đa dạng
-        pick_pool = candidates[:min(3, len(candidates))]
-        _, cost, st, binfo, cname = pick_pool[len(built_records) % len(pick_pool)]
-
+        _, cost, st, binfo, cname = best_cand
         country.treasury -= cost
         st.add_building(binfo["btype"])
         apply_building_instant_effects(country, binfo["btype"])
@@ -144,8 +154,8 @@ def run_company_auto_build(country, game_state):
         st_disp = st.display_name if not callable(getattr(st, "display_name", None)) else st.display_name()
         entry = f"[{date_lbl}] {binfo['name']} tại {st_disp} (-£{cost})"
         country.auto_build_log.append(entry)
-        if len(country.auto_build_log) > 25:
-            country.auto_build_log = country.auto_build_log[-25:]
+        if len(country.auto_build_log) > 35:
+            country.auto_build_log = country.auto_build_log[-35:]
         built_records.append(entry)
 
     return built_records

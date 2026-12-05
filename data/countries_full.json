@@ -1017,7 +1017,7 @@
     "type": "recognized"
   },
   "KZH": {
-    "type": "unrecognized"
+    "type": "decentralized"
   },
   "UZH": {
     "type": "unrecognized"
@@ -1461,7 +1461,7 @@
     "type": "unrecognized"
   },
   "ASH": {
-    "type": "unrecognized"
+    "type": "decentralized"
   },
   "YKA": {
     "type": "decentralized"

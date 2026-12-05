@@ -28,7 +28,7 @@ def main():
 
     # Filter countries: only keep those that own provinces in 1836, starting subjects, or special cases
     starting_subjects = {
-        "GBR": ["AST", "NSW", "WAS", "SAS", "TAS", "CEY", "BCE", "CAN", "HBC", "QUE", "ONT", "NBS", "NVS", "ORG", "MKT", "BIC"],
+        "GBR": ["AST", "NSW", "WAS", "SAS", "TAS", "CEY", "BCE", "CAN", "HBC", "QUE", "ONT", "NBS", "NVS", "ORG", "MKT", "BIC", "SIL"],
         "BIC": [
             "AWA", "HYD", "MYS", "NAG", "TRA", "COC", "BAS", "GWA", "IND", "BHO",
             "BUN", "BAG", "JHN", "SUR", "JAS", "JAI", "BIK", "ALW", "MEW", "JOD",
@@ -36,11 +36,12 @@ def main():
             "PTN", "NAR", "JEY", "KNO", "KHP", "SAT", "PUD", "PTA", "GAR", "BHW", "MUG",
         ],
         "CHI": ["TIB", "KOR"],
+        "TUR": ["TUN", "TRI", "WAL", "MOL"],
+        "RUS": ["FIN"],
         "SIA": ["CMI", "CHP"],
-        "FRA": ["ALD"],
         "SPA": ["CUB", "PHI"],
         "NET": ["DEI"],
-        "USA": ["ITR"],
+        "USA": ["ITR", "LIB"],
     }
     
     starting_owners = set()

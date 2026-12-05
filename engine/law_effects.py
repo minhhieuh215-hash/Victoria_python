@@ -14,13 +14,16 @@ LAW_DETAILS = {
     "Parliamentary Republic": ("Cộng hòa Nghị viện", "+20% Ổn định xã hội, +15% Tốc độ nghiên cứu", "-20% Quyền lực cá nhân, khó tuyên chiến nhanh", {"literacy": 0.005}),
     "Theocracy": ("Thần quyền", "+25% Ổn định tôn giáo, +15% Quyền lực", "-20% Tốc độ nghiên cứu khoa học, giảm di cư", {"prestige": 3}),
     "Council Republic": ("Cộng hòa Hội đồng", "+25% Sản lượng công nhân, +20% Bình đẳng", "-25% Đầu tư tư bản, quan hệ xấu với nước quân chủ", {"gdp_mult": 1.01}),
+    "Corporate State": ("Nhà nước Tập đoàn", "+20% Quyền lực & Công nghiệp nặng, +15% Quân sự", "-20% Tự do dân chủ, tăng bất mãn tầng lớp trí thức", {"gdp_mult": 1.02, "army": 2000}),
 
     # Distribution of Power
     "Autocracy": ("Chuyên chế", "+30% Quyền lực (Authority), dễ kiểm soát luật", "-15% Dân trí, tăng nguy cơ nổi loạn về sau", {"prestige": 2}),
     "Oligarchy": ("Đầu sỏ (Quý tộc)", "+15% Quyền lực, +10% Đầu tư tầng lớp giàu", "-10% Mức sống dân nghèo", {"treasury": 50}),
+    "Landowner Voting": ("Bầu cử Địa chủ", "+15% Ổn định quý tộc, +10% Thuế đất", "-10% Ảnh hưởng công nhân & tư sản", {"treasury": 40}),
     "Wealth Voting": ("Bầu cử theo Tài sản", "+15% Tăng trưởng công nghiệp, +10% Thuế", "-15% Quyền lực, dân nghèo ít quyền lợi", {"gdp_mult": 1.02}),
     "Universal Suffrage": ("Phổ thông Đầu phiếu", "+25% Ổn định chính trị, +15% Di cư & Dân trí", "-30% Quyền lực, tốn chi phí phúc lợi", {"literacy": 0.005}),
     "Single-Party State": ("Độc đảng", "+20% Quyền lực, +15% Tốc độ xây dựng", "-15% Tự do ngôn luận, giảm nghiên cứu", {"army": 2000}),
+    "Anarchy": ("Vô chính phủ", "+30% Bình đẳng & Tự chủ địa phương", "-40% Quyền lực tập trung, khó kiểm soát thu thuế", {"pop_mult": 1.01}),
 
     # Citizenship
     "National Supremacy": ("Dân tộc Thượng tôn", "+20% Quyền lực, +10% Sĩ khí quân đội", "-20% Thu hút nhập cư, vùng chiếm đóng dễ nổi loạn", {"army": 1500}),
@@ -45,6 +48,7 @@ LAW_DETAILS = {
 
     # Navy Model
     "Merchant Navy": ("Thương thuyền", "+15% Thu nhập thương mại biển", "-20% Sức mạnh hạm đội chiến đấu", {"treasury": 100}),
+    "Professional Navy": ("Hải quân Chuyên nghiệp", "+20% Sức mạnh hạm đội & Uy tín biển", "+20% Chi phí bảo trì tàu chiến", {"prestige": 6}),
     "Capital Fleet": ("Hạm đội Chủ lực", "+25% Uy tín hàng hải, +20% Sức mạnh biển", "+25% Chi phí đóng và bảo trì tàu", {"prestige": 8}),
     "Diplomatic Fleet": ("Hạm đội Ngoại giao", "+20% Ảnh hưởng ngoại giao & Thuộc địa", "+15% Chi phí bảo trì hải quân", {"prestige": 5}),
 
@@ -52,6 +56,7 @@ LAW_DETAILS = {
     "No Home Affairs": ("Không An ninh Nội địa", "Tiết kiệm 100% chi phí an ninh", "Dễ bị cách mạng & nổi loạn lan rộng", {}),
     "National Guard": ("Vệ binh Quốc gia", "+20% Phòng thủ nội địa, +2,000 quân", "+15% Chi phí quân sự, giảm nhẹ tự do", {"army": 2000}),
     "Secret Police": ("Mật vụ", "-35% Tốc độ tích tụ nổi loạn, +15% Quyền lực", "+20% Chi phí hành chính, -10% Dân trí", {"prestige": -2}),
+    "Guaranteed Liberties": ("Đảm bảo Quyền Tự do", "-30% Bất mãn dân chúng, +15% Học thức", "-20% Quyền lực tập trung", {"literacy": 0.005}),
 
     # Economic System
     "Traditionalism": ("Kinh tế Truyền thống", "+10% Sản lượng nông nghiệp tự cung", "-25% Hiệu quả thuế & xây dựng công nghiệp", {}),

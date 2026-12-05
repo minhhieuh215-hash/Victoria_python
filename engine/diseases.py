@@ -267,13 +267,13 @@ def monthly_disease_tick(game_state):
                 prov.devastation = 0.0
             prov.devastation = min(100.0, prov.devastation + devastation_inc * 100.0 * dev_mult)
             
-            # Cập nhật state population
+            # Cập nhật state population (LƯU Ý: prov.population là số người thật, state/country.population tính theo TRIỆU dân!)
             import sys
             ui = sys.modules.get('game_ui')
             if ui and hasattr(ui, '_province_to_state_fast'):
                 state = ui._province_to_state_fast.get(prov.color)
                 if state:
-                    state.population = sum(p.population for p in state.provinces)
+                    state.population = max(0.01, round(sum(p.population for p in state.provinces) / 1_000_000.0, 4))
                     owner_country = game_state.countries.get(state.owner)
                     if owner_country:
-                        owner_country.population = sum(s.population for s in owner_country.states.values())
+                        owner_country.population = max(0.1, round(sum(s.population for s in owner_country.states.values()), 3))

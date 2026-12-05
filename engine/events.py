@@ -95,9 +95,11 @@ def load_all_localization():
 def translate_key(key: str, country_name="Đất nước") -> str:
     if not key:
         return ""
-    val = LOCALIZATION_DICT.get(key)
-    if val is not None:
-        return clean_loc_text(val, country_name)
+    # Khắc phục bug compiled_events.json cắt mất hậu tố .t / .d / .a (vd 'alaska.1' -> tìm 'alaska.1.t'!)
+    for cand in (key, f"{key}.t", f"{key}.d", f"{key}.a"):
+        val = LOCALIZATION_DICT.get(cand)
+        if val is not None:
+            return clean_loc_text(val, country_name)
     
     # Fallback cho các key chưa được dịch
     if key.endswith(".t") or key.endswith("_t"):
@@ -470,10 +472,38 @@ def ensure_historical_events_loaded(game_state):
             load_all_localization()
             
             game_state.historical_events = {}
+            skipped_bad = 0
             for ev_id, ev_data in data.items():
+                ns = str(ev_data.get("namespace", ev_id.split(".")[0])).lower()
+                # Lọc bỏ hoàn toàn các event test/debug/rỗng lựa chọn trong data/events!
+                if "debug" in ns or "test" in ns or "debug" in ev_id.lower() or "test" in ev_id.lower():
+                    skipped_bad += 1
+                    continue
+                opts = ev_data.get("options", [])
+                if not opts:
+                    skipped_bad += 1
+                    continue
+                # Khôi phục hậu tố .t / .d nếu trình biên dịch cũ cắt mất
+                t_key = ev_data.get("title", "")
+                if t_key and t_key not in LOCALIZATION_DICT and f"{t_key}.t" in LOCALIZATION_DICT:
+                    ev_data["title"] = f"{t_key}.t"
+                d_key = ev_data.get("desc", "")
+                if d_key and d_key not in LOCALIZATION_DICT and f"{d_key}.d" in LOCALIZATION_DICT:
+                    ev_data["desc"] = f"{d_key}.d"
+                # Chỉ giữ các event thực sự có bản dịch tiêu đề hợp lệ (tránh hiện "Sự kiện: Foo" vô nghĩa)
+                if ev_data.get("title", "") not in LOCALIZATION_DICT:
+                    skipped_bad += 1
+                    continue
+                # Bổ sung hiệu ứng cân bằng cho các option bị thiếu effect do dùng script đặc thù Vic3
+                for oi, opt in enumerate(opts):
+                    if not opt.get("effect"):
+                        opt["effect"] = (
+                            {"prestige": 6, "treasury": -30} if oi == 0
+                            else ({"treasury": 45, "prestige": -3} if oi == 1 else {"prestige": 3})
+                        )
                 game_state.historical_events[ev_id] = HistoricalEvent(ev_id, ev_data)
-                
-            print(f"✅ Loaded {len(game_state.historical_events)} historical events from compiled_events.json")
+
+            print(f"[OK] Loaded {len(game_state.historical_events)} valid historical events (filtered {skipped_bad} debug/test/unlocalized)")
             loaded = True
         except Exception as e:
             print(f"⚠️ Error loading compiled_events.json: {e}. Falling back to parsing raw files...")

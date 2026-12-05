@@ -112,70 +112,9 @@ class GameState:
             })
 
     def update_research_monthly(self):
-        import random
-        for tag, country in self.countries.items():
-            if not hasattr(country, "research_points"):
-                country.research_points = 0.0
-            if not hasattr(country, "technologies"):
-                country.technologies = []
-                
-            uni_count = 0
-            if hasattr(country, "states"):
-                for state in country.states.values():
-                    if state.owner == tag:
-                        for b in state.buildings:
-                            if b.type == "university":
-                                uni_count += b.level
-                                
-            points_earned = (country.literacy * 5.0) + (uni_count * 2.0)
-            
-            # Project: Education Reform (+10% research speed)
-            if hasattr(country, 'completed_projects') and "education_reform" in country.completed_projects:
-                points_earned *= 1.10
-                
-            country.research_points += points_earned
-            
-            base_cost = 100.0
-            age = getattr(self, "current_age", "Age of Industrialisation")
-            if age == "Age of Revolution":
-                cost_mult = 0.8
-            elif age == "Age of Imperialism":
-                cost_mult = 1.2
-            else:
-                cost_mult = 1.0
-                
-            tech_cost = base_cost * cost_mult
-            
-            ALL_TECHS = ["medicine", "education", "steam_engine", "railway", "bureaucracy", "nationalism"]
-            available_techs = [t for t in ALL_TECHS if t not in country.technologies]
-            
-            if available_techs and country.research_points >= tech_cost:
-                country.research_points -= tech_cost
-                new_tech = random.choice(available_techs)
-                country.technologies.append(new_tech)
-                
-                # Apply bonuses immediately
-                if new_tech == "steam_engine":
-                    country.gdp *= 1.05
-                elif new_tech == "nationalism":
-                    country.prestige += 10
-                    country.army_size = int(country.army_size * 1.05)
-                
-                if tag == self.player_tag:
-                    tech_names = {
-                        "medicine": "Y học hiện đại (Medicine)",
-                        "education": "Hệ thống Giáo dục quốc dân (Education)",
-                        "steam_engine": "Động cơ hơi nước (Steam Engine)",
-                        "railway": "Mạng lưới Đường sắt (Railway)",
-                        "bureaucracy": "Hệ thống Hành chính quan liêu (Bureaucracy)",
-                        "nationalism": "Chủ nghĩa Dân tộc (Nationalism)"
-                    }
-                    self.event_queue.append({
-                        "title": "NGHIÊN CỨU THÀNH CÔNG!",
-                        "desc": f"Đất nước chúng ta đã phát minh và ứng dụng thành công công nghệ: {tech_names[new_tech]}!\n\nHiệu ứng: Mở khóa các bonus tương ứng cho nền kinh tế và xã hội.",
-                        "type": "simple",
-                        "effect_text": "Tuyệt vời!"
-                    })
+        """Chạy tiến trình Nghiên cứu Công nghệ 3 nhánh (Công nghiệp / Quân sự / Xã hội) mỗi tháng."""
+        from engine.technology import tick_research_monthly
+        tick_research_monthly(self)
 
     def complete_project(self, tag, project_key):
         """Hoàn thành dự án quốc gia và áp dụng hiệu ứng."""
@@ -201,11 +140,22 @@ class GameState:
             if "infrastructure" in effects:
                 country.infrastructure += effects["infrastructure"]
             if "manpower" in effects:
-                country.army_size += int(effects["manpower"] / 1000) # Thêm quân số (k)
+                # army_size lưu theo đơn vị binh sĩ (vd 55000 = 55k)
+                country.army_size += int(effects["manpower"])
+            if "literacy_gain" in effects:
+                country.literacy = min(1.0, getattr(country, "literacy", 0.2) + float(effects["literacy_gain"]))
+            if "pop_boost_pct" in effects:
+                pct = float(effects["pop_boost_pct"])
+                for st in self.states.values():
+                    if st.owner == tag:
+                        st.population = round(st.population * (1.0 + pct), 3)
+                country.population = sum(s.population for s in self.states.values() if s.owner == tag)
+            if "gdp_growth_bonus" in effects:
+                country.gdp = round(country.gdp * (1.0 + float(effects["gdp_growth_bonus"]) * 2.0), 1)
                 
-        if tag == self.player_tag:
-            proj_name = PROJECTS[project_key]["name"]
-            effects_desc = PROJECTS[project_key]["effects_desc"]
+        if tag == self.player_tag and proj_data:
+            proj_name = proj_data["name"]
+            effects_desc = proj_data["effects_desc"]
             self.event_queue.append({
                 "title": "DỰ ÁN QUỐC GIA HOÀN THÀNH!",
                 "desc": f"Đất nước chúng ta đã hoàn thành xuất sắc dự án trọng điểm:\n\n★ {proj_name.upper()} ★\n\nHiệu ứng: {effects_desc}",
@@ -231,6 +181,14 @@ class GameState:
             self.pending_peace_conference = None
         if not hasattr(self, "commodity_rankings"):
             self.commodity_rankings = {}
+        if not hasattr(self, "dirty_provinces") or not isinstance(self.dirty_provinces, set):
+            self.dirty_provinces = set()
+        if not hasattr(self, "dirty_tags") or not isinstance(self.dirty_tags, set):
+            self.dirty_tags = set()
+        if not hasattr(self, "full_map_rebuild"):
+            self.full_map_rebuild = False
+        if not hasattr(self, "dormant_countries") or not isinstance(self.dormant_countries, dict):
+            self.dormant_countries = {}
         for c in getattr(self, "countries", {}).values():
             for attr, dv in [
                 ("trade_agreements", set), ("non_aggression_pacts", set),
@@ -239,6 +197,7 @@ class GameState:
                 ("allies", set), ("at_war_with", set), ("active_laws", dict),
                 ("active_colonies", dict), ("technologies", list),
                 ("completed_projects", list), ("production", dict), ("consumption", dict),
+                ("improving_relations", set), ("damaging_relations", set),
             ]:
                 if not hasattr(c, attr) or getattr(c, attr) is None:
                     setattr(c, attr, dv())
@@ -248,13 +207,66 @@ class GameState:
                 c.research_points = 0.0
             if not hasattr(c, "unrest"):
                 c.unrest = 5.0
+            from engine.technology import ensure_tech_attrs
+            from engine.army_system import ensure_navy_and_air
+            ensure_tech_attrs(c)
+            ensure_navy_and_air(c)
+            if not hasattr(c, "army_doctrine"):
+                c.army_doctrine = "elite"
+            # Khôi phục tên Tiếng Anh chuẩn & mã cờ Formable bền vững (kể cả khi tải save cũ!)
+            from engine.formables import FORMABLE_NATIONS
+            _vi_to_en_form = {f["name"]: f.get("tag_title", f["name"]) for f in FORMABLE_NATIONS}
+            _vi_to_en_form.update({
+                "Đế chế La Mã Thần thánh": "Central Europe",
+                "Đế chế Đức": "German Empire",
+                "Đế chế La Mã": "Roman Empire",
+                "Đế chế Nga - Xô Viết": "Soviet Union",
+                "Vương quốc Ý": "Italy",
+                "Liên bang Scandinavia": "Scandinavia",
+                "Liên bang Iberia": "Iberia",
+                "Liên bang Đông Dương": "Indochina",
+                "Đại Colombia": "Gran Colombia",
+                "Liên bang Nam Mỹ": "Federation of the Americas",
+                "Đế chế Ấn Độ": "India",
+                "Liên bang Ả Rập": "Arabia",
+                "Liên bang Bắc Mỹ": "North American Federation",
+                "Đế chế Byzantine": "Byzantium",
+                "Thịnh vượng chung Ba Lan - Litva": "Polish-Lithuanian Commonwealth",
+                "Liên bang Nam Tư": "Yugoslavia",
+                "Đế chế Áo - Hung": "Austria-Hungary",
+                "Liên minh Châu Âu": "European Federation",
+                "Liên bang Indonesia": "Indonesia",
+                "Liên bang Đông Nam Á": "Southeast Asian Federation",
+                "Vương quốc Hạ Địa": "United Netherlands",
+                "Đế chế Turan": "Turan",
+                "Đế chế Ba Tư": "Persian Empire",
+                "Liên bang Đông Á": "East Asian Federation",
+                "Liên minh Châu Phi": "Pan-African Union",
+                "Thịnh vượng chung Úc": "Australia",
+            })
+            _id_to_ftag = {f["id"]: (f.get("flag_tag") or f["id"]) for f in FORMABLE_NATIONS}
             custom_nm = getattr(c, "custom_display_name", None)
+            if custom_nm in _vi_to_en_form:
+                custom_nm = _vi_to_en_form[custom_nm]
+                c.custom_display_name = custom_nm
+                c.wiki_name = custom_nm
             if custom_nm:
                 import engine.country_names as _cn
                 if hasattr(_cn, "_CUSTOM_NAMES"):
                     _cn._CUSTOM_NAMES[c.tag] = custom_nm
-        # Đồng bộ thuộc tính Core / Đồng hóa / Hạnh phúc cho tất cả các Bang
+            formed_set = getattr(c, "formed_nations", None)
+            if formed_set and not getattr(c, "formed_flag_tag", None):
+                last_fid = next(iter(formed_set))
+                if last_fid in _id_to_ftag:
+                    c.formed_flag_tag = _id_to_ftag[last_fid]
+                    c.flag_source_tag = c.formed_flag_tag
+        # Đồng bộ thuộc tính Core / Đồng hóa / Hạnh phúc & tự sửa lỗi dân số bị nhân 1,000,000 từ bản dịch bệnh cũ!
+        fixed_pop_owners = set()
         for st in getattr(self, "states", {}).values():
+            if getattr(st, "population", 0) > 1000.0:
+                st.population = max(0.05, round(st.population / 1_000_000.0, 3))
+                if st.owner:
+                    fixed_pop_owners.add(st.owner)
             if not hasattr(st, "core_owners") or not isinstance(st.core_owners, set):
                 st.core_owners = {st.owner} if st.owner else set()
             elif len(st.core_owners) == 0 and st.owner:
@@ -265,6 +277,34 @@ class GameState:
                 st.assimilation_progress = 100 if (st.owner and st.owner in st.core_owners) else 0
             if not hasattr(st, "happiness"):
                 st.happiness = 72.0
+        for own_t in fixed_pop_owners:
+            c_fix = self.countries.get(own_t)
+            if c_fix:
+                c_fix.population = max(0.1, round(sum(s.population for s in self.states.values() if s.owner == own_t), 2))
+        for c in getattr(self, "countries", {}).values():
+            if getattr(c, "population", 0) > 1000.0:
+                c.population = max(0.5, round(c.population / 1_000_000.0, 2))
+            from engine.focus_tree import ensure_focus_attrs
+            ensure_focus_attrs(c)
+            if not hasattr(c, "auto_recruit_enabled"):
+                c.auto_recruit_enabled = True
+            if not hasattr(c, "auto_deploy_armies"):
+                c.auto_deploy_armies = False
+
+        from engine.armies_map import ensure_armies_attrs
+        ensure_armies_attrs(self)
+        if not hasattr(self, "diplomatic_letters") or not isinstance(self.diplomatic_letters, list):
+            self.diplomatic_letters = []
+
+        # Sửa dữ liệu save cũ: nếu một chư hầu trực tiếp của người chơi (trừ BIC lịch sử) vẫn đang giữ chư hầu khác (vd NET -> DEI), tự động trao trả độc lập!
+        pc_chk = getattr(self, "player_country", None)
+        if pc_chk:
+            for sub_t in list(getattr(pc_chk, "subjects", set()) or set()):
+                if sub_t == "BIC":
+                    continue
+                sub_c = self.countries.get(sub_t)
+                if sub_c and getattr(sub_c, "subjects", None):
+                    release_subjects_on_subjugation(self, sub_t)
 
     def next_turn(self):
         """Tiến 1 tháng: kinh tế → chính trị → sự kiện."""
@@ -285,8 +325,10 @@ class GameState:
 
         monthly_politics_tick(self.countries, self.player_tag, game_state=self)
 
-        # Cập nhật tiến trình nghiên cứu công nghệ
+        # Cập nhật tiến trình nghiên cứu công nghệ & Cây Trọng tâm Quốc gia (Focus Tree)
         self.update_research_monthly()
+        from engine.focus_tree import tick_focus_monthly
+        tick_focus_monthly(self)
 
         # Cập nhật dịch bệnh hàng tháng
         monthly_disease_tick(self)
@@ -302,14 +344,44 @@ class GameState:
             else:
                 self.last_event = None
 
-        # Reset once-per-turn relation actions
-        for country in self.countries.values():
+        # Reset once-per-turn actions & tick gradual Diplomacy (+2 / -2 mỗi lượt thay vì cộng liền!)
+        for tag, country in list(self.countries.items()):
             if hasattr(country, 'relations_modified_this_turn'):
                 country.relations_modified_this_turn.clear()
             if hasattr(country, 'trade_action_done_this_turn'):
                 country.trade_action_done_this_turn.clear()
             if hasattr(country, 'total_trade_actions_this_turn'):
                 country.total_trade_actions_this_turn = 0
+
+            # Cải thiện quan hệ dần (+2 mỗi lượt, tự dừng khi đạt +100 hoặc xảy ra chiến tranh)
+            imp_set = getattr(country, "improving_relations", None)
+            if imp_set:
+                for t_rel in list(imp_set):
+                    t_obj = self.countries.get(t_rel)
+                    if not t_obj or t_rel in country.at_war_with:
+                        imp_set.discard(t_rel)
+                        continue
+                    cur_v = int(country.relations.get(t_rel, 0))
+                    new_v = min(100, cur_v + 2)
+                    country.relations[t_rel] = new_v
+                    t_obj.relations[tag] = new_v
+                    if new_v >= 100:
+                        imp_set.discard(t_rel)
+
+            # Làm xấu quan hệ dần (-2 mỗi lượt, tự dừng khi đạt -100)
+            dmg_set = getattr(country, "damaging_relations", None)
+            if dmg_set:
+                for t_rel in list(dmg_set):
+                    t_obj = self.countries.get(t_rel)
+                    if not t_obj:
+                        dmg_set.discard(t_rel)
+                        continue
+                    cur_v = int(country.relations.get(t_rel, 0))
+                    new_v = max(-100, cur_v - 2)
+                    country.relations[t_rel] = new_v
+                    t_obj.relations[tag] = new_v
+                    if new_v <= -100:
+                        dmg_set.discard(t_rel)
 
         # Ticking Interest Groups & Timed Law Enactment for all countries
         from engine.interest_groups import monthly_factions_and_law_tick
@@ -393,13 +465,14 @@ class GameState:
                     if tag not in ui._flags:
                         continue
                 
-                # 2% chance per month to start a project
+                # 2% chance per month to start a project (chỉ chọn trong các dự án phù hợp quốc gia)
                 if random.random() < 0.02:
+                    from engine.projects import get_available_projects, start_project
                     avail = []
-                    for pk, p_data in PROJECTS.items():
+                    for pk, p_data in get_available_projects(country, self):
                         if pk in country.completed_projects:
                             continue
-                        if country.treasury < p_data["cost"] + 100:  # Keep 100 reserve
+                        if country.treasury < p_data["cost"] + 150:  # Keep reserve
                             continue
                         req = p_data.get("requirements", {})
                         req_tech = req.get("tech")
@@ -412,11 +485,12 @@ class GameState:
                     
                     if avail:
                         chosen = random.choice(avail)
-                        from engine.projects import start_project
-                        start_project(country, chosen)
+                        start_project(country, chosen, game_state=self)
 
-        # Kiểm tra phát hiện tài nguyên ẩn, Sự kiện Liên bang Úc 1901 & cập nhật Danh tiếng Xấu (Infamy)
+        # Kiểm tra phát hiện tài nguyên ẩn, AI Chiến lược hàng tháng, Liên bang Úc 1901 & Danh tiếng Xấu (Infamy)
         self.check_resource_discovery()
+        from engine.ai import run_ai_monthly_tick
+        run_ai_monthly_tick(self)
         self.check_australia_federation_1901()
         from engine.infamy import monthly_infamy_tick
         monthly_infamy_tick(self)
@@ -705,9 +779,12 @@ class GameState:
                             else:
                                 leader_country.relations[target_sway] = max(-100, rel_val - 10)
 
-            # Đấu trận theo cơ chế Lục quân Victoria 3 (Offense/Defense/Morale/Capture Speed/Kill Rate/Mobilization Options!)
+            # Đấu trận theo cơ chế 3 Quân chủng Victoria 3 (Lục quân + Yểm trợ Hải quân & Không quân!)
             from engine.economy import compute_bloc_bonuses
-            from engine.army_system import calculate_formation_stats, ensure_army_composition
+            from engine.army_system import (
+                calculate_formation_stats, ensure_army_composition,
+                calculate_navy_stats, calculate_air_stats,
+            )
             def get_modified_power(tag, countries, stance="advance", mobilized=False):
                 c = countries.get(tag)
                 if not c:
@@ -727,31 +804,71 @@ class GameState:
             pwr_b_main, fstats_b = get_modified_power(tag_b, self.countries, stance_b, mob_b)
             power_a = pwr_a_main + sum(get_modified_power(t, self.countries, "advance", False)[0] for t in war_info["allies_a"])
             power_b = pwr_b_main + sum(get_modified_power(t, self.countries, "advance", False)[0] for t in war_info["allies_b"])
+
+            # Ưu thế Hải quân (Pháo kích bờ biển + Phong tỏa kinh tế địch) & Ưu thế Trên không!
+            ns_a = calculate_navy_stats(c_a)
+            ns_b = calculate_navy_stats(c_b)
+            if ns_a["naval_power"] > ns_b["naval_power"] * 1.15 and ns_a["total_ships"] > 0:
+                sea_adv = min(0.25, (ns_a["naval_power"] - ns_b["naval_power"]) / max(100.0, ns_a["naval_power"] + ns_b["naval_power"]) * 0.40)
+                power_a *= (1.0 + sea_adv)
+                blk_drain = min(90.0, ns_a["blockade_power"] * 2.5)
+                c_b.treasury -= blk_drain
+                war_info["war_support_b"] = max(-100.0, war_info["war_support_b"] - min(3.5, ns_a["blockade_power"] * 0.08))
+            elif ns_b["naval_power"] > ns_a["naval_power"] * 1.15 and ns_b["total_ships"] > 0:
+                sea_adv = min(0.25, (ns_b["naval_power"] - ns_a["naval_power"]) / max(100.0, ns_a["naval_power"] + ns_b["naval_power"]) * 0.40)
+                power_b *= (1.0 + sea_adv)
+                blk_drain = min(90.0, ns_b["blockade_power"] * 2.5)
+                c_a.treasury -= blk_drain
+                war_info["war_support_a"] = max(-100.0, war_info["war_support_a"] - min(3.5, ns_b["blockade_power"] * 0.08))
+
+            as_a = calculate_air_stats(c_a)
+            as_b = calculate_air_stats(c_b)
+            if as_a["air_power"] > as_b["air_power"] * 1.15 and as_a["total_wings"] > 0:
+                air_adv = min(0.30, (as_a["air_power"] - as_b["air_power"]) / max(80.0, as_a["air_power"] + as_b["air_power"]) * 0.45)
+                power_a *= (1.0 + air_adv)
+            elif as_b["air_power"] > as_a["air_power"] * 1.15 and as_b["total_wings"] > 0:
+                air_adv = min(0.30, (as_b["air_power"] - as_a["air_power"]) / max(80.0, as_a["air_power"] + as_b["air_power"]) * 0.45)
+                power_b *= (1.0 + air_adv)
+
             power_a = max(power_a, 1.0)
             power_b = max(power_b, 1.0)
 
-            chance_a = power_a / (power_a + power_b)
+            # Tỷ lệ thắng thực tế: chênh lệch quân số & hỏa lực lớn sẽ áp đảo tuyệt đối (500k áp đảo 2k ~99.9%)!
+            pa_w = power_a ** 1.65
+            pb_w = power_b ** 1.65
+            chance_a = pa_w / max(1.0, pa_w + pb_w)
             winner_tag = tag_a if random.random() < chance_a else tag_b
             loser_tag = tag_b if winner_tag == tag_a else tag_a
 
             winner = self.countries[winner_tag]
             loser = self.countries[loser_tag]
+            win_pwr = power_a if winner_tag == tag_a else power_b
+            lose_pwr = power_b if winner_tag == tag_a else power_a
 
-            # Thiệt hại quân số & Sĩ khí (Morale) theo chuẩn Victoria 3 Land Warfare
+            # Thiệt hại quân số thực tế: Sát thương phe thua gây ra BỊ GIỚI HẠN bởi quy mô & hỏa lực phe thua!
+            # (2k quân địch KHÔNG BAO GIỜ có thể giết 40k quân của đội quân 500k hiện đại!)
             win_stance = stance_a if winner_tag == tag_a else stance_b
             win_fs = fstats_a if winner_tag == tag_a else fstats_b
             lose_fs = fstats_b if winner_tag == tag_a else fstats_a
 
-            winner_c = int(winner.army_size * random.uniform(0.025, 0.075) * win_fs["casualty_mult"] * lose_fs["kill_rate"])
-            loser_c = int(loser.army_size * random.uniform(0.075, 0.175) * lose_fs["casualty_mult"] * win_fs["kill_rate"])
+            pwr_ratio_lw = max(0.02, min(1.4, lose_pwr / max(1.0, win_pwr)))
+            overwhelm_mult = min(3.4, max(1.0, (win_pwr / max(1.0, lose_pwr)) ** 0.45))
+
+            max_enemy_can_inflict = loser.army_size * random.uniform(0.10, 0.26) * (0.40 + 0.60 * pwr_ratio_lw)
+            raw_winner_c = min(winner.army_size * random.uniform(0.015, 0.045), max_enemy_can_inflict)
+            winner_c = max(0, int(raw_winner_c * win_fs["casualty_mult"] * lose_fs["kill_rate"]))
+
+            raw_loser_c = loser.army_size * random.uniform(0.10, 0.24) * overwhelm_mult
+            loser_c = max(1, int(raw_loser_c * lose_fs["casualty_mult"] * win_fs["kill_rate"]))
+            loser_c = min(loser.army_size, loser_c)
 
             winner.army_size = max(1000, winner.army_size - winner_c)
             loser.army_size = max(0, loser.army_size - loser_c)
             # Cập nhật Sĩ khí (Morale) sau giao tranh
             w_comp = ensure_army_composition(winner)
             l_comp = ensure_army_composition(loser)
-            w_comp["morale"] = max(25.0, min(100.0, w_comp.get("morale", 100.0) - 5.0))
-            l_comp["morale"] = max(10.0, l_comp.get("morale", 100.0) - 16.0)
+            w_comp["morale"] = max(25.0, min(100.0, w_comp.get("morale", 100.0) - (2.0 if overwhelm_mult >= 2.0 else 5.0)))
+            l_comp["morale"] = max(10.0, l_comp.get("morale", 100.0) - (16.0 * min(1.8, overwhelm_mult)))
             # Trừ chi phí tùy chọn Động viên (Mobilization Options) khi đang tác chiến
             c_a.treasury -= fstats_a.get("mob_cost", 0)
             c_b.treasury -= fstats_b.get("mob_cost", 0)
@@ -763,9 +880,9 @@ class GameState:
                 war_info["dead_b"] += winner_c
                 war_info["dead_a"] += loser_c
 
-            # Tiến độ Mặt trận (Frontline Progress) nhân theo tốc độ chiếm đất Capture Speed (Kỵ binh + Hành quân Cấp tốc!)
+            # Tiến độ Mặt trận: quân áp đảo vượt trội tiến công nhanh hơn nhiều!
             base_step = random.uniform(16.0, 28.0) if win_stance in ("advance", "rapid_advance") else random.uniform(5.0, 12.0)
-            adv_step = base_step * win_fs["capture_speed"]
+            adv_step = base_step * win_fs["capture_speed"] * min(2.2, max(1.0, (win_pwr / max(1.0, lose_pwr)) ** 0.22))
             newly_occupied_name = None
             if winner_tag == tag_a:
                 war_info["front_progress"] = min(100.0, war_info["front_progress"] + adv_step)
@@ -858,6 +975,11 @@ class GameState:
                 defeated_tag = tag_b if b_surrenders else tag_a
                 self.resolve_war_peace(victor_tag, defeated_tag, pair)
 
+        # Bước 3: Di chuyển quân đoàn thực tế trên bản đồ & Giao tranh chiến thuật HOI4/AoH3
+        from engine.armies_map import ensure_state_graph_and_centers, resolve_map_battles_and_movement_tick
+        ensure_state_graph_and_centers(self)
+        resolve_map_battles_and_movement_tick(self)
+
     def resolve_war_peace(self, victor_tag, defeated_tag, pair):
         import random
         from engine.country_names import get_country_display_name
@@ -869,6 +991,9 @@ class GameState:
 
         if victor_tag == self.player_tag:
             # Người chơi thắng toàn diện -> Mở Hội nghị Hòa ước đa lựa chọn với tối đa 100 Điểm Chiến tranh!
+            init_terms = set()
+            if victor_tag in getattr(c_def, "subjects", set()):
+                init_terms.add("grant_independence")
             self.pending_peace_conference = {
                 "victor_tag": victor_tag,
                 "target_tag": defeated_tag,
@@ -877,15 +1002,16 @@ class GameState:
                 "pair": pair,
                 "forced": True,
                 "selected_states": set(occ_states),
-                "selected_terms": set(),
+                "selected_terms": init_terms,
             }
             return
 
-        # Tắt tình trạng chiến tranh cho trường hợp AI thắng
+        # Tắt tình trạng chiến tranh cho trường hợp AI thắng & xử lý xả/reset Tai tiếng sau chiến tranh
         c_vic.at_war_with.discard(defeated_tag)
         c_def.at_war_with.discard(victor_tag)
-        if pair in self.active_wars:
-            del self.active_wars[pair]
+        ended_war_info = self.active_wars.pop(pair, war_info)
+        from engine.infamy import handle_post_war_infamy_reset
+        handle_post_war_infamy_reset(self, victor_tag=victor_tag, loser_tag=defeated_tag, war_info=ended_war_info)
         self.needs_map_update = True
 
         if defeated_tag == self.player_tag:
@@ -944,14 +1070,29 @@ class GameState:
 def transfer_owner_provinces_in_state(game_state, state, from_tag, to_tag):
     """CHỈ chuyển giao các tỉnh trong `state` thực sự thuộc `from_tag` sang `to_tag`!
     Tránh tuyệt đối lỗi Mỹ sáp nhập Texas lại nuốt luôn tỉnh của Mexico hay đất chưa khai phá nằm chung bang!
+    Đồng thời ghi nhận các tỉnh thay đổi vào `game_state.dirty_provinces` để vá bản đồ cục bộ siêu nhanh!
     """
     moved = 0
+    dirty_provs = getattr(game_state, "dirty_provinces", None)
+    if not isinstance(dirty_provs, set):
+        dirty_provs = set()
+        game_state.dirty_provinces = dirty_provs
+    dirty_tags = getattr(game_state, "dirty_tags", None)
+    if not isinstance(dirty_tags, set):
+        dirty_tags = set()
+        game_state.dirty_tags = dirty_tags
     for p in getattr(state, "provinces", []):
         if getattr(p, "owner", None) == from_tag:
             p.owner = to_tag
             moved += 1
+            if getattr(p, "color", None):
+                dirty_provs.add(p.color)
     if moved == 0:
         return 0
+    if from_tag:
+        dirty_tags.add(from_tag)
+    if to_tag:
+        dirty_tags.add(to_tag)
 
     # Cập nhật lại state.owner theo nước giữ nhiều tỉnh nhất trong bang (ưu tiên nước có chủ quyền)
     counts = {}
@@ -987,6 +1128,34 @@ def get_country_owned_states(game_state, tag):
     return res
 
 
+def grant_independence(game_state, overlord_tag, subject_tag, keep_ally=False):
+    """Trao trả độc lập chính thức cho một Chư hầu (gỡ khỏi subjects/power_bloc, gỡ cờ Canton & cập nhật biên giới đậm)."""
+    c_ov = game_state.countries.get(overlord_tag)
+    c_sub = game_state.countries.get(subject_tag)
+    if not c_ov or not c_sub:
+        return False, "Không tìm thấy quốc gia!"
+    if subject_tag not in getattr(c_ov, "subjects", set()):
+        return False, "Quốc gia này không phải chư hầu của mẫu quốc này!"
+
+    c_ov.subjects.discard(subject_tag)
+    if hasattr(c_ov, "power_bloc"):
+        c_ov.power_bloc.discard(subject_tag)
+    if keep_ally:
+        c_ov.allies.add(subject_tag)
+        c_sub.allies.add(overlord_tag)
+    else:
+        c_ov.allies.discard(subject_tag)
+        c_sub.allies.discard(overlord_tag)
+
+    import sys
+    _ui_mod = sys.modules.get("game_ui")
+    if _ui_mod and hasattr(_ui_mod, "invalidate_flag_caches"):
+        _ui_mod.invalidate_flag_caches()
+    game_state.needs_map_update = True
+    game_state.full_map_rebuild = True
+    return True, "Đã chính thức giành Độc lập!"
+
+
 def annex_vassal(game_state, overlord_tag, vassal_tag):
     """Kêu gọi / Sáp nhập Chư hầu vào lãnh thổ mẫu quốc — CHỈ chuyển đúng các tỉnh của chư hầu!"""
     c_ov = game_state.countries.get(overlord_tag)
@@ -1008,6 +1177,9 @@ def annex_vassal(game_state, overlord_tag, vassal_tag):
     c_ov.population = sum(s.population for s in game_state.states.values() if s.owner == overlord_tag)
     c_ov.gdp += round(c_vs.gdp * 0.8, 1)
 
+    release_subjects_on_subjugation(game_state, vassal_tag)
+    from engine.releasables import archive_annexed_country
+    archive_annexed_country(game_state, c_vs, state_names=[s.name for s in v_states])
     game_state.countries.pop(vassal_tag, None)
     game_state.countries_data.pop(vassal_tag, None)
     for c in game_state.countries.values():
@@ -1026,10 +1198,16 @@ def annex_vassal(game_state, overlord_tag, vassal_tag):
     return True, f"Đã sáp nhập chư hầu ({moved_states} bang, +£{max(0, int(c_vs.treasury))})!"
 
 
-def release_puppet_from_state(game_state, overlord_tag, state, custom_name, flag_tag=None):
-    """Thiết lập một Quốc gia Chư hầu mới ngay trên vùng đất bạn sở hữu (dùng cờ thật theo Mã cờ / Tên / Đất + Canton Mẫu quốc!)."""
+def release_puppet_from_state(game_state, overlord_tag, state, custom_name, flag_tag=None, revive_tag=None, release_all_homeland=False):
+    """Thiết lập / Khôi phục Quốc gia Chư hầu từ vùng đất sở hữu:
+    - Nếu truyền `revive_tag` (vd CIR, UBD, CHC, POL, SCO, CAN, JAB... từ danh mục quốc gia gốc chưa có trên bản đồ):
+      khôi phục ĐÚNG TAG, ĐÚNG MÀU BẢN ĐỒ GỐC, ĐÚNG CỜ THẬT và hỗ trợ giao toàn bộ vùng lịch sử (`release_all_homeland=True`)!
+    - Nếu không truyền `revive_tag`: tạo chư hầu tùy chỉnh mới (P01, P02...).
+    """
     import random
     from models.country import Country
+    from engine.releasables import get_dormant_country_info
+
     c_ov = game_state.countries.get(overlord_tag)
     if not c_ov or state is None:
         return False, "Không hợp lệ!"
@@ -1038,22 +1216,34 @@ def release_puppet_from_state(game_state, overlord_tag, state, custom_name, flag
     if len(my_states) <= 1:
         return False, "Bạn cần giữ lại ít nhất 1 bang chính quốc!"
 
-    # Tạo TAG duy nhất (P01, P02, ...)
-    idx = 1
-    while f"P{idx:02d}" in game_state.countries or f"P{idx:02d}" in game_state.countries_data:
-        idx += 1
-    new_tag = f"P{idx:02d}"
+    rev_tag = str(revive_tag or "").strip().upper()
+    dorm_info = get_dormant_country_info(rev_tag, game_state) if rev_tag else None
+    if rev_tag and rev_tag not in game_state.countries and dorm_info is not None:
+        new_tag = rev_tag
+        new_col = tuple(int(v) for v in dorm_info.get("color", (128, 128, 128))[:3])
+        if not custom_name:
+            custom_name = dorm_info.get("name", rev_tag)
+        if not flag_tag:
+            flag_tag = dorm_info.get("flag_tag") or rev_tag
+    else:
+        # Tạo TAG duy nhất (P01, P02, ...)
+        idx = 1
+        while f"P{idx:02d}" in game_state.countries or f"P{idx:02d}" in game_state.countries_data:
+            idx += 1
+        new_tag = f"P{idx:02d}"
+        ov_col = game_state.countries_data.get(overlord_tag, [120, 120, 120])
+        rng = random.Random(hash(str(custom_name) + new_tag) & 0xFFFFFFFF)
+        new_col = (
+            max(45, min(225, (int(ov_col[0]) + rng.randint(35, 95)) % 220 + 25)),
+            max(45, min(225, (int(ov_col[1]) + rng.randint(35, 95)) % 220 + 25)),
+            max(45, min(225, (int(ov_col[2]) + rng.randint(35, 95)) % 220 + 25)),
+        )
 
-    # Sinh màu bản đồ hài hòa, dễ phân biệt với mẫu quốc
-    ov_col = game_state.countries_data.get(overlord_tag, [120, 120, 120])
-    rng = random.Random(hash(custom_name + new_tag) & 0xFFFFFFFF)
-    new_col = (
-        max(45, min(225, (int(ov_col[0]) + rng.randint(35, 95)) % 220 + 25)),
-        max(45, min(225, (int(ov_col[1]) + rng.randint(35, 95)) % 220 + 25)),
-        max(45, min(225, (int(ov_col[2]) + rng.randint(35, 95)) % 220 + 25)),
-    )
+    ctype_new = dorm_info.get("country_type", "colonial") if dorm_info else "colonial"
+    if ctype_new == "decentralized":
+        ctype_new = "unrecognized"
 
-    puppet = Country(new_tag, new_col, "colonial")
+    puppet = Country(new_tag, new_col, ctype_new)
     puppet.government = c_ov.government
     puppet.wiki_name = custom_name
     puppet.custom_display_name = custom_name
@@ -1067,26 +1257,43 @@ def release_puppet_from_state(game_state, overlord_tag, state, custom_name, flag
     game_state.countries[new_tag] = puppet
     game_state.countries_data[new_tag] = list(new_col)
 
-    # Đăng ký tên hiển thị để bản đồ + HUD + ngoại giao hiện đúng tên bạn đặt!
     import engine.country_names as cn_mod
-    if hasattr(cn_mod, "COUNTRY_DISPLAY_NAMES"):
-        cn_mod.COUNTRY_DISPLAY_NAMES[new_tag] = custom_name
+    if hasattr(cn_mod, "COUNTRY_NAMES"):
+        cn_mod.COUNTRY_NAMES[new_tag] = custom_name
     if not hasattr(cn_mod, "_CUSTOM_NAMES"):
         cn_mod._CUSTOM_NAMES = {}
     cn_mod._CUSTOM_NAMES[new_tag] = custom_name
 
-    # Chuyển ĐÚNG các tỉnh thuộc overlord trong bang này sang quốc gia chư hầu mới!
-    moved = transfer_owner_provinces_in_state(game_state, state, overlord_tag, new_tag)
-    if moved == 0:
+    # Xác định các bang cần chuyển giao (1 bang đang chọn HOẶC toàn bộ bang lịch sử của quốc gia này mà bạn đang giữ!)
+    states_to_give = [state]
+    if release_all_homeland and dorm_info:
+        hl_names = set(dorm_info.get("homeland_states", set()))
+        for st_m in my_states:
+            if st_m.name != state.name and st_m.name in hl_names:
+                if len(my_states) - len(states_to_give) > 1:
+                    states_to_give.append(st_m)
+
+    moved_total = 0
+    released_state_cnt = 0
+    for st_g in states_to_give:
+        mv = transfer_owner_provinces_in_state(game_state, st_g, overlord_tag, new_tag)
+        if mv > 0:
+            moved_total += mv
+            released_state_cnt += 1
+            if not hasattr(st_g, "core_owners") or not isinstance(st_g.core_owners, set):
+                st_g.core_owners = set()
+            st_g.core_owners.add(new_tag)
+
+    if moved_total == 0:
         game_state.countries.pop(new_tag, None)
         game_state.countries_data.pop(new_tag, None)
         return False, "Không có tỉnh nào thuộc chủ quyền của bạn trong bang này!"
 
-    if not hasattr(state, "core_owners") or not isinstance(state.core_owners, set):
-        state.core_owners = set()
-    state.core_owners.add(new_tag)
-    puppet.population = max(0.2, getattr(state, "population", 0.5))
-    puppet.gdp = max(10.0, round(getattr(state, "gdp", 15.0), 1))
+    puppet.population = max(0.2, round(sum(getattr(s, "population", 0.3) for s in states_to_give), 2))
+    puppet.gdp = max(10.0, round(sum(max(8.0, getattr(s, "gdp", 12.0)) for s in states_to_give), 1))
+    # Gỡ khỏi dormant vì đã hồi sinh trên bản đồ
+    if hasattr(game_state, "dormant_countries"):
+        game_state.dormant_countries.pop(new_tag, None)
 
     # Gắn làm Chư hầu + Đồng minh + Thành viên Khối Liên minh!
     c_ov.subjects.add(new_tag)
@@ -1099,24 +1306,25 @@ def release_puppet_from_state(game_state, overlord_tag, state, custom_name, flag
     puppet.relations[overlord_tag] = 75
     c_ov.prestige += 12
 
-    # Nạp cờ thật theo Mã cờ / Tên quốc gia / Vùng đất (để get_flag tự gắn Canton Mẫu quốc lên góc trên trái!)
+    # Nạp & khóa vĩnh viễn cờ thật theo Mã cờ / Tag khôi phục / Tên (get_flag tự gắn Canton Mẫu quốc!)
+    from engine.formables import resolve_flag_tag_from_text, suggest_puppet_flag_and_name, load_flag_surface_by_tag
+    chosen_ftag = (flag_tag or "").strip().upper()
+    if not chosen_ftag:
+        chosen_ftag = resolve_flag_tag_from_text(custom_name) or ""
+    if not chosen_ftag:
+        chosen_ftag, _ = suggest_puppet_flag_and_name(state, game_state)
+    puppet.flag_source_tag = chosen_ftag or new_tag
+
     import sys
     _ui = sys.modules.get("game_ui")
     if _ui and hasattr(_ui, "_flags"):
-        from engine.formables import resolve_flag_tag_from_text, suggest_puppet_flag_and_name, load_flag_surface_by_tag
-        chosen_ftag = (flag_tag or "").strip().upper()
-        if not chosen_ftag:
-            chosen_ftag = resolve_flag_tag_from_text(custom_name) or ""
-        if not chosen_ftag:
-            chosen_ftag, _ = suggest_puppet_flag_and_name(state, game_state)
-        fl_surf, used_real = load_flag_surface_by_tag(chosen_ftag, fallback_color=new_col)
+        fl_surf, _ = load_flag_surface_by_tag(puppet.flag_source_tag, fallback_color=new_col)
         _ui._flags[new_tag] = {"default": fl_surf}
-        puppet.flag_source_tag = chosen_ftag if used_real else new_tag
         if hasattr(_ui, "invalidate_flag_caches"):
             _ui.invalidate_flag_caches()
 
     game_state.needs_map_update = True
-    return True, f"Đã thiết lập quốc gia chư hầu '{custom_name}' ({moved} tỉnh)!"
+    return True, f"Đã thành lập chư hầu '{custom_name}' [{new_tag}] ({released_state_cnt} bang, {moved_total} tỉnh)!"
 
 
 def execute_custom_peace_action(game_state, opt):
@@ -1221,6 +1429,8 @@ def execute_custom_peace_action(game_state, opt):
         fully_annexed = (len(get_country_owned_states(game_state, defeated_tag)) == 0)
         
         if fully_annexed:
+            from engine.releasables import archive_annexed_country
+            archive_annexed_country(game_state, c_def, state_names=[s.name for s in states_to_annex])
             c_vic.treasury += max(0, c_def.treasury)
             c_vic.prestige += 50
             
@@ -1261,16 +1471,9 @@ def execute_custom_peace_action(game_state, opt):
         game_state.needs_map_update = True
 
     elif action_type == "vassal":
-        c_vic.subjects.add(defeated_tag)
-        # Chư hầu đồng thời là thành viên trong Liên minh / Khối Quyền lực của mẫu quốc!
-        c_vic.allies.add(defeated_tag)
-        c_def.allies.add(victor_tag)
-        if getattr(c_vic, "leads_bloc", False) or getattr(c_vic, "power_bloc", None):
-            c_vic.power_bloc.add(defeated_tag)
+        _, freed_subs = make_vassal(game_state, victor_tag, defeated_tag, rel_boost=20)
         c_vic.prestige += 30
-        c_vic.relations[defeated_tag] = 20
-        c_def.relations[victor_tag] = 20
-        print(f"Executed Vassalization: {defeated_tag} became subject & ally of {victor_tag}")
+        print(f"Executed Vassalization: {defeated_tag} became subject & ally of {victor_tag} (freed: {freed_subs})")
 
     elif action_type == "reparations":
         amount = int(max(0, c_def.treasury) * 0.5)
@@ -1280,6 +1483,104 @@ def execute_custom_peace_action(game_state, opt):
         c_vic.relations[defeated_tag] = -10
         c_def.relations[victor_tag] = -10
         print(f"Executed Reparations: {victor_tag} took {amount}L from {defeated_tag}")
+
+
+def release_subjects_on_subjugation(game_state, target_tag):
+    """Giải phóng toàn bộ chư hầu của `target_tag` thành quốc gia độc lập khi `target_tag` bị ép làm chư hầu hoặc bị sáp nhập.
+    Ví dụ: Khi Hà Lan (NET) trở thành chư hầu, Đông Ấn Hà Lan (DEI) tự động độc lập thay vì vẫn làm chư hầu bậc 2!
+    """
+    from engine.country_names import get_country_display_name
+    c_target = game_state.countries.get(target_tag)
+    if not c_target:
+        return []
+    old_subjects = list(getattr(c_target, "subjects", set()) or set())
+    freed_names = []
+    for sub_tag in old_subjects:
+        if sub_tag not in game_state.countries:
+            c_target.subjects.discard(sub_tag)
+            continue
+        ok, _ = grant_independence(game_state, target_tag, sub_tag, keep_ally=False)
+        if ok:
+            freed_names.append(get_country_display_name(sub_tag, sub_tag))
+    return freed_names
+
+
+def make_vassal(game_state, overlord_tag, target_tag, rel_boost=20):
+    """Đặt `target_tag` làm chư hầu của `overlord_tag` & tự động trao trả độc lập cho mọi chư hầu cũ của `target_tag`."""
+    c_ov = game_state.countries.get(overlord_tag)
+    c_tg = game_state.countries.get(target_tag)
+    if not c_ov or not c_tg or overlord_tag == target_tag:
+        return False, []
+
+    # 1. Gỡ khỏi mẫu quốc cũ nếu có
+    for other_t, other_c in game_state.countries.items():
+        if other_t != overlord_tag and target_tag in getattr(other_c, "subjects", set()):
+            other_c.subjects.discard(target_tag)
+            if hasattr(other_c, "power_bloc"):
+                other_c.power_bloc.discard(target_tag)
+
+    # 2. Giải phóng toàn bộ thuộc địa / chư hầu của mục tiêu (vd Hà Lan -> Dutch East Indies độc lập!)
+    freed_names = release_subjects_on_subjugation(game_state, target_tag)
+
+    # 3. Thiết lập quan hệ chư hầu & đồng minh mới
+    c_ov.subjects.add(target_tag)
+    c_ov.allies.add(target_tag)
+    c_tg.allies.add(overlord_tag)
+    if not hasattr(c_ov, "power_bloc") or not isinstance(c_ov.power_bloc, set):
+        c_ov.power_bloc = set()
+    c_ov.power_bloc.add(target_tag)
+    if rel_boost:
+        cur_r = int(c_ov.relations.get(target_tag, 0))
+        new_r = min(100, cur_r + rel_boost)
+        c_ov.relations[target_tag] = new_r
+        c_tg.relations[overlord_tag] = new_r
+
+    import sys
+    _ui_mod = sys.modules.get("game_ui")
+    if _ui_mod and hasattr(_ui_mod, "invalidate_flag_caches"):
+        _ui_mod.invalidate_flag_caches()
+    game_state.needs_map_update = True
+    return True, freed_names
+
+
+def compute_peace_conference_budget_and_costs(c_vic, c_def, enemy_states, occ_set, base_war_score):
+    """Tính ngân sách Điểm Hòa ước & giá từng bang động theo Quy mô Đế quốc địch + Uy tín + Công nghệ.
+    Giúp các đại cường uy tín cao khi thắng cường quốc lớn (như Nga 60+ bang) có thể chiếm 12-25+ bang hợp lý thay vì chỉ 3 bang!
+    """
+    n_states = max(1, len(enemy_states))
+    prestige = float(getattr(c_vic, "prestige", 0.0))
+    techs = set(getattr(c_vic, "technologies", []) or [])
+
+    # 1. Thưởng điểm Hòa ước theo Uy tín (tối đa +60đ) & Công nghệ Dân tộc/Đế quốc (+25đ)
+    prestige_bonus = int(min(60, max(0, (prestige - 30.0) * 0.22)))
+    tech_bonus = (15 if "nationalism" in techs else 0) + (15 if "pan_nationalism" in techs else 0)
+    # Nếu chiếm đóng nhiều bang thực địa -> cộng thêm điểm chiếm đóng
+    occ_bonus = min(30, len(occ_set) * 3)
+    max_pts = int(max(15, base_war_score) + prestige_bonus + tech_bonus + occ_bonus)
+
+    # 2. Giá cơ sở mỗi bang giảm theo quy mô đế quốc địch (Nga 61 bang -> ~6-7đ; nước 5 bang -> ~24đ)
+    base_unocc = max(6.0, min(28.0, 118.0 / (max(3.0, float(n_states)) ** 0.72)))
+    # Giảm giá theo Uy tín cao (tối đa -30%) và Chủ nghĩa Dân tộc (-15%)
+    prestige_disc = min(0.30, max(0.0, (prestige - 50.0) / 1000.0))
+    tech_disc = 0.15 if ("nationalism" in techs or "pan_nationalism" in techs) else 0.0
+    cost_mult = max(0.55, 1.0 - prestige_disc - tech_disc)
+
+    unocc_cost = max(4, int(round(base_unocc * cost_mult)))
+    occ_cost = max(3, int(round(unocc_cost * 0.52)))
+
+    def state_cost_fn(st_name):
+        return occ_cost if st_name in occ_set else unocc_cost
+
+    return {
+        "max_pts": max_pts,
+        "base_ws": int(base_war_score),
+        "prestige_bonus": prestige_bonus,
+        "tech_bonus": tech_bonus,
+        "occ_bonus": occ_bonus,
+        "occ_cost": occ_cost,
+        "unocc_cost": unocc_cost,
+        "state_cost_fn": state_cost_fn,
+    }
 
 
 def execute_peace_conference(game_state, victor_tag, target_tag, selected_states, selected_terms, pair=None):
@@ -1292,12 +1593,21 @@ def execute_peace_conference(game_state, victor_tag, target_tag, selected_states
         return []
 
     summary = []
-    # Kết thúc chiến tranh trước
+    # Kết thúc chiến tranh trước & xả/reset Tai tiếng nếu đây là Chiến tranh Trừng phạt / Pariah (>=100)!
     c_vic.at_war_with.discard(target_tag)
     c_def.at_war_with.discard(victor_tag)
     if pair is None:
         pair = tuple(sorted((victor_tag, target_tag)))
-    game_state.active_wars.pop(pair, None)
+    ended_war_info = game_state.active_wars.pop(pair, None)
+    is_wp = (not selected_states and not selected_terms)
+    from engine.infamy import handle_post_war_infamy_reset
+    handle_post_war_infamy_reset(
+        game_state,
+        victor_tag=victor_tag,
+        loser_tag=target_tag,
+        is_white_peace=is_wp,
+        war_info=ended_war_info,
+    )
 
     enemy_states_all = get_country_owned_states(game_state, target_tag)
     full_annex = "full_annex" in selected_terms
@@ -1333,6 +1643,9 @@ def execute_peace_conference(game_state, victor_tag, target_tag, selected_states
     # Kiểm tra nước bại trận có còn tỉnh nào trên bản đồ không
     fully_gone = (len(get_country_owned_states(game_state, target_tag)) == 0)
     if fully_gone:
+        freed_on_annex = release_subjects_on_subjugation(game_state, target_tag)
+        from engine.releasables import archive_annexed_country
+        archive_annexed_country(game_state, c_def, state_names=[s.name for s in states_to_take])
         c_vic.treasury += max(0, int(c_def.treasury))
         c_vic.prestige += 25
         game_state.countries.pop(target_tag, None)
@@ -1345,6 +1658,8 @@ def execute_peace_conference(game_state, victor_tag, target_tag, selected_states
             if hasattr(c, "power_bloc"):
                 c.power_bloc.discard(target_tag)
         summary.append(f"Sáp nhập hoàn toàn {get_country_display_name(target_tag, target_tag)}")
+        if freed_on_annex:
+            summary.append(f"Các thuộc địa cũ tự động độc lập: {', '.join(freed_on_annex[:4])}")
     else:
         # 2. Bồi thường chiến phí
         if "reparations" in selected_terms:
@@ -1354,23 +1669,20 @@ def execute_peace_conference(game_state, victor_tag, target_tag, selected_states
             c_vic.prestige += 12
             summary.append(f"Bồi thường +£{amt:,}")
 
-        # 3. Ép làm Chư hầu (tự động vào cả Liên minh & Khối của ta!)
+        # 2.5. Giành Độc lập (khi Chư hầu thắng Mẫu quốc trong Chiến tranh Độc lập!)
+        if "grant_independence" in selected_terms and victor_tag in getattr(c_def, "subjects", set()):
+            grant_independence(game_state, target_tag, victor_tag, keep_ally=False)
+            c_vic.prestige += 25
+            summary.append(f"Giành Độc lập hoàn toàn khỏi {t_disp_inf} (+25 Uy tín)")
+
+        # 3. Ép làm Chư hầu (tự động vào cả Liên minh & Khối của ta + GIẢI PHÓNG mọi chư hầu cũ của địch như DEI!)
         if "vassal" in selected_terms:
-            c_vic.subjects.add(target_tag)
-            c_vic.allies.add(target_tag)
-            c_def.allies.add(victor_tag)
-            if not hasattr(c_vic, "power_bloc"):
-                c_vic.power_bloc = set()
-            c_vic.power_bloc.add(target_tag)
+            _, freed_subs = make_vassal(game_state, victor_tag, target_tag, rel_boost=25)
             c_vic.prestige += 22
             add_infamy(c_vic, 15.0, f"Ép {t_disp_inf} làm Chư hầu", game_state)
-            c_vic.relations[target_tag] = 25
-            c_def.relations[victor_tag] = 25
-            import sys
-            _ui_mod = sys.modules.get("game_ui")
-            if _ui_mod and hasattr(_ui_mod, "invalidate_flag_caches"):
-                _ui_mod.invalidate_flag_caches()
             summary.append("Trở thành Chư hầu & Thành viên Liên minh")
+            if freed_subs:
+                summary.append(f"Thuộc địa cũ tự động độc lập: {', '.join(freed_subs[:4])}")
 
         # 4. Giải giáp quân đội
         if "disarm" in selected_terms:

@@ -206,10 +206,22 @@ def tick_colonization(game_state):
                 cinfo["progress"] = cinfo.get("progress", 0) + 1
             if cinfo["progress"] >= cinfo.get("needed", 5):
                 affected_old_owners = set()
+                dirty_provs = getattr(game_state, "dirty_provinces", None)
+                if not isinstance(dirty_provs, set):
+                    dirty_provs = set()
+                    game_state.dirty_provinces = dirty_provs
+                dirty_tags = getattr(game_state, "dirty_tags", None)
+                if not isinstance(dirty_tags, set):
+                    dirty_tags = set()
+                    game_state.dirty_tags = dirty_tags
+                dirty_tags.add(tag)
                 for p in col_provs:
                     if p.owner and p.owner != tag:
                         affected_old_owners.add(p.owner)
+                        dirty_tags.add(p.owner)
                     p.owner = tag
+                    if getattr(p, "color", None):
+                        dirty_provs.add(p.color)
 
                 # Cập nhật lại st.owner theo quốc gia giữ nhiều tỉnh nhất trong bang
                 counts = {}

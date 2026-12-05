@@ -129,8 +129,15 @@ def load_countries_full(base_dir=None, save=True):
                     for tag, info in saved.items():
                         if tag not in merged:
                             merged[tag] = info
+                        elif isinstance(info, dict) and info.get("type") == "decentralized":
+                            # Giữ nguyên đánh dấu đất cần khai phá (decentralized) do bản đồ tùy chỉnh thiết lập
+                            merged[tag] = dict(info)
         except (json.JSONDecodeError, OSError):
             pass
+
+    # Đảm bảo các vùng thảo nguyên / bộ lạc tùy chỉnh (Kazakhs, Ashanti) luôn là đất cần khai phá!
+    for dec_tag in ("KZH", "ASH"):
+        merged.setdefault(dec_tag, {})["type"] = "decentralized"
 
     if save and len(merged) > 50:
         try:

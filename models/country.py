@@ -33,6 +33,8 @@ class Country:
 
         # Ngoại giao
         self.relations    = {}     # { TAG: int(-100..100) }
+        self.improving_relations   = set()  # Các quốc gia đang cải thiện quan hệ dần (+2/lượt)
+        self.damaging_relations    = set()  # Các quốc gia đang làm xấu quan hệ dần (-2/lượt)
         self.at_war_with  = set()
         self.allies       = set()
         self.trade_agreements      = set()

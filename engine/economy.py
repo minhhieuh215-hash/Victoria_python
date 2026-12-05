@@ -89,11 +89,11 @@ def _populate_country_production(country):
         prod["steel"] = prod.get("steel", 0) + round(gdp * 0.12, 1)
         prod["coal"] = prod.get("coal", 0) + round(gdp * 0.14, 1)
 
-    # Cộng sản lượng trực tiếp từ các Công trình đã xây trong các bang
+    # Cộng sản lượng trực tiếp từ các Công trình đã xây trong các bang (xây công trình giúp đua Top 1 thực tế!)
     if hasattr(country, "states"):
         for state in country.states.values():
             for building in getattr(state, "buildings", []):
-                bp = building.production
+                bp = building.production * 1.6
                 bt = building.type
                 if bt in ("farm", "rye_farm"):
                     prod["grain"] = prod.get("grain", 0) + bp
@@ -211,27 +211,44 @@ def calculate_country_gdp(country):
 
 def calculate_budget_breakdown(country, game_state=None, player_tag=None):
     """Tính bảng Thu / Chi chi tiết từng khoản để vừa cập nhật Kho bạc vừa hiển thị Tooltip!"""
-    # ── THU NHẬP (INCOME) ──
-    tax_from_gdp = country.gdp * country.tax_rate * 1.15
+    # ── THU NHẬP (INCOME) — CÂN BẰNG KINH TẾ DỄ THỞ, CHỐNG LẠM PHÁT KHI SPAM QUÁ NHIỀU ──
+    # Đường cong thuế lũy thoái nhẹ khi GDP > 350M để cuối game không vỡ chỉ số, đầu & giữa game vẫn dư dả
+    eff_gdp = country.gdp if country.gdp <= 350.0 else (350.0 + ((country.gdp - 350.0) ** 0.86) * 1.55)
+    total_bld_lvl = sum(
+        b.level for st in getattr(country, "states", {}).values() for b in getattr(st, "buildings", [])
+    )
+    tax_from_gdp = eff_gdp * country.tax_rate * 1.22
 
-    # Thuế tầng lớp giàu (chuẩn hóa theo đơn vị 100k dân -> cân bằng tuyệt đối!)
+    # Thuế tầng lớp giàu (chuẩn hóa theo đơn vị 100k dân)
     rich_pops = 0
     if hasattr(country, 'pops'):
         for pop in country.pops:
             if pop.type in ('aristocrats', 'capitalists'):
                 rich_pops += pop.size
-    pop_tax = (rich_pops / 100000.0) * country.tax_rate * 32.0
+    pop_tax = (rich_pops / 100000.0) * country.tax_rate * 30.0
 
-    # Thuế thương mại & công trình kinh tế
-    trade_inc = len(getattr(country, "trade_agreements", set())) * 22.0
+    # Thuế thương mại & công trình kinh tế (lợi suất biên giảm dần nhẹ khi xây quy mô rất lớn)
+    bld_scale_eff = 1.0 / (1.0 + total_bld_lvl * 0.008)
+    trade_inc = len(getattr(country, "trade_agreements", set())) * 20.0
+    bld_trade_raw = 0.0
     if hasattr(country, "states"):
         for st in country.states.values():
             for b in getattr(st, "buildings", []):
                 if b.type in ("local_market", "bank", "port", "admin_office"):
-                    trade_inc += b.production * 0.45
+                    bld_trade_raw += b.production * 0.36
+                elif b.type in (
+                    "steel_mill", "textile_mill", "food_industry", "arms_industry",
+                    "railway", "power_plant", "skyscraper", "chemical_plant",
+                    "gold_mine", "oil_extraction", "coal_mine", "iron_mine",
+                    "coffee_plantation", "tea_plantation", "opium_plantation", "rubber_plantation"
+                ):
+                    bld_trade_raw += b.production * 0.22
+                elif b.production > 0:
+                    bld_trade_raw += b.production * 0.14
+    trade_inc += bld_trade_raw * bld_scale_eff
 
     # Cống phẩm Chư hầu & Thưởng Chủ Khối Liên minh
-    vassal_inc = len(getattr(country, "subjects", set())) * 35.0
+    vassal_inc = len(getattr(country, "subjects", set())) * 28.0
     bloc_info = compute_bloc_bonuses(country, game_state)
     bloc_inc = bloc_info["treasury_bonus"]
 
@@ -241,7 +258,13 @@ def calculate_budget_breakdown(country, game_state=None, player_tag=None):
         if "agricultural_mechanization" in country.completed_projects:
             tax_from_gdp *= 1.05
         if "suez_canal" in country.completed_projects:
-            proj_inc += 300.0
+            proj_inc += 240.0
+        if "panama_canal" in country.completed_projects:
+            proj_inc += 240.0
+        if "kiel_canal" in country.completed_projects:
+            proj_inc += 160.0
+        if "central_bank" in country.completed_projects:
+            proj_inc += 140.0
 
     top1_inc = 0.0
     if game_state is not None:
@@ -251,29 +274,49 @@ def calculate_budget_breakdown(country, game_state=None, player_tag=None):
 
     total_income = tax_from_gdp + pop_tax + trade_inc + vassal_inc + bloc_inc + proj_inc + top1_inc
 
-    # Áp dụng độ khó
+    # Thưởng thuế & nợ từ Cây Công nghệ
+    from engine.technology import get_tech_modifiers
+    from engine.army_system import get_army_force_limit, calculate_navy_stats, calculate_air_stats
+    tmods = get_tech_modifiers(country)
+    total_income *= (1.0 + tmods.get("tax_bonus", 0.0))
+
+    # Áp dụng độ khó (Mức Dễ công bằng kinh tế 1.0x — độ dễ nằm ở tính cách AI dễ đàm phán hơn, không buff ảo cho người chơi!)
     difficulty = getattr(game_state, 'difficulty', 'normal') if game_state else 'normal'
     diff_mult = 1.0
     if player_tag and country.tag == player_tag:
-        diff_mult = 1.2 if difficulty == 'easy' else (0.85 if difficulty == 'hard' else 1.0)
+        diff_mult = 0.88 if difficulty == 'hard' else 1.0
     else:
-        diff_mult = 1.15 if difficulty == 'hard' else (0.9 if difficulty == 'easy' else 1.0)
+        diff_mult = 1.12 if difficulty == 'hard' else 1.0
     total_income *= diff_mult
 
     # ── CHI TIÊU (EXPENSES) ──
     # SỬA BUG CHÍNH: army_size tính bằng quân số thật (vd 54,000), chia 1000 để ra nghìn quân!
+    fl_info = get_army_force_limit(country)
+    doc_upkeep = fl_info["doctrine"]["upkeep_mult"]
     army_k = country.army_size / 1000.0
     army_law = getattr(country, "active_laws", {}).get("Army Model", "Professional Army")
-    army_law_mult = 0.70 if army_law == "Peasant Levies" else (1.30 if army_law == "Mass Conscription" else 1.0)
-    war_mult = 1.45 if getattr(country, "at_war_with", None) else 1.0
-    army_cost = army_k * 4.2 * army_law_mult * war_mult
+    army_law_mult = 0.70 if army_law == "Peasant Levies" else (1.28 if army_law == "Mass Conscription" else 1.0)
+    war_mult = 1.40 if getattr(country, "at_war_with", None) else 1.0
+    army_cost = army_k * 3.2 * army_law_mult * doc_upkeep * war_mult
 
-    admin_cost = max(2.0, len(getattr(country, "states", {})) * 3.5)
+    # Chi phí Hải quân & Không quân
+    n_st = calculate_navy_stats(country)
+    a_st = calculate_air_stats(country)
+    navy_cost = n_st["upkeep"] * (1.25 if war_mult > 1.0 else 1.0)
+    air_cost = a_st["upkeep"] * (1.25 if war_mult > 1.0 else 1.0)
+
+    admin_cost = max(3.0, len(getattr(country, "states", {})) * 1.8 + total_bld_lvl * 0.55)
 
     building_cost = 0.0
     if hasattr(country, 'states'):
         for state in country.states.values():
-            building_cost += sum(b.upkeep for b in getattr(state, "buildings", []))
+            for b in getattr(state, "buildings", []):
+                # Bảo trì hợp lý theo cấp công trình (đầu/giữa game có lãi tốt, spam cực lớn mới chạm trần)
+                base_up = max(float(getattr(b, "upkeep", 0.0)), 1.4 * b.level)
+                building_cost += base_up
+    # Phụ phí vận động Phe phái trong Quốc hội (£15/tháng mỗi phe đang vận động)
+    bolster_cnt = sum(1 for f in getattr(country, "factions", {}).values() if f.get("bolstering"))
+    bolster_cost = bolster_cnt * 15.0
 
     edu_law = getattr(country, "active_laws", {}).get("Education System", "No Schools")
     edu_mult = 0.0 if edu_law == "No Schools" else (1.35 if edu_law == "Public Schools" else 0.75)
@@ -283,10 +326,11 @@ def calculate_budget_breakdown(country, game_state=None, player_tag=None):
     colonies = getattr(country, "active_colonies", None) or {}
     colony_cost_est = sum(ci.get("turn_cost", 40) for ci in colonies.values())
 
-    # Lãi suất nợ nếu Kho bạc đang âm
-    debt_interest = abs(country.treasury) * 0.015 if country.treasury < 0 else 0.0
+    # Lãi suất nợ nếu Kho bạc đang âm (giảm nhờ Ngân hàng Trung ương!)
+    debt_rate = 0.015 * max(0.35, 1.0 + tmods.get("debt_interest_mult", 0.0))
+    debt_interest = abs(country.treasury) * debt_rate if country.treasury < 0 else 0.0
 
-    total_expense = army_cost + admin_cost + building_cost + education_cost + debt_interest
+    total_expense = army_cost + navy_cost + air_cost + admin_cost + building_cost + bolster_cost + education_cost + debt_interest
     net_change = total_income - total_expense
 
     return {
@@ -303,9 +347,12 @@ def calculate_budget_breakdown(country, game_state=None, player_tag=None):
             ("Dự án Quốc gia", round(proj_inc * diff_mult, 1)),
         ],
         "expense_items": [
-            (f"Nuôi quân ({army_k:.0f}k" + (" · Chiến tranh)" if war_mult > 1 else ")"), round(army_cost, 1)),
-            ("Bảo trì Công trình", round(building_cost, 1)),
+            (f"Lục quân ({army_k:.0f}k · {fl_info['doctrine']['short']})", round(army_cost, 1)),
+            (f"Hải quân ({n_st['total_ships']} tàu)", round(navy_cost, 1)),
+            (f"Không quân ({a_st['total_wings']} phi đội)", round(air_cost, 1)),
+            (f"Bảo trì Công trình ({total_bld_lvl} cấp)", round(building_cost, 1)),
             ("Bộ máy Hành chính", round(admin_cost, 1)),
+            ("Vận động Phe phái", round(bolster_cost, 1)),
             ("Giáo dục & Trường học", round(education_cost, 1)),
             ("Lãi suất Nợ công (Kho bạc âm)", round(debt_interest, 1)),
             ("Duy trì Khai phá (trừ riêng)", round(colony_cost_est, 1)),
@@ -408,6 +455,8 @@ def monthly_economy_tick(countries, market, player_tag=None, game_state=None):
         if bloc_b["is_leader"]:
             country.prestige += bloc_b["prestige_bonus"]
 
+        from engine.army_system import add_army_respecting_cap as _add_army_ec
+
         if game_state is not None:
             for g_key, _ in get_country_top1_goods(tag, game_state):
                 g_meta = COMMODITY_LEADER_BONUSES.get(g_key)
@@ -419,11 +468,11 @@ def monthly_economy_tick(countries, market, player_tag=None, game_state=None):
                     if "research" in eff:
                         country.research_points = getattr(country, "research_points", 0.0) + eff["research"]
                     if "army" in eff:
-                        country.army_size += int(eff["army"] * 0.25)
+                        _add_army_ec(country, int(eff["army"] * 0.25), is_auto=True)
                     if "literacy" in eff:
                         country.literacy = min(0.99, country.literacy + eff["literacy"])
 
-        # 4. Tăng trưởng dân số & hiệu ứng công trình hàng tháng
+        # 4. Tăng trưởng dân số & hiệu ứng công trình hàng tháng (Doanh trại TỰ DỪNG khi chạm Trần hoặc khi tắt Tự tuyển!)
         update_population_growth(country, game_state)
         if hasattr(country, 'states'):
             for state in country.states.values():
@@ -433,7 +482,7 @@ def monthly_economy_tick(countries, market, player_tag=None, game_state=None):
                     elif building.type == "school":
                         country.literacy = min(0.95, country.literacy + 0.0005 * building.level)
                     elif building.type == "barracks":
-                        country.army_size += 120 * building.level
+                        _add_army_ec(country, 120 * building.level, is_auto=True)
                     elif building.type == "port":
                         country.prestige += 0.05 * building.level
                     elif building.type == "railway":
@@ -574,7 +623,7 @@ def init_countries(countries_data, countries_full):
         countries[tag] = country
         
     starting_subjects = {
-        "GBR": ["AST", "NSW", "WAS", "SAS", "TAS", "CEY", "BCE", "CAN", "HBC", "QUE", "ONT", "NBS", "NVS", "ORG", "MKT", "BIC"],
+        "GBR": ["AST", "NSW", "WAS", "SAS", "TAS", "CEY", "BCE", "CAN", "HBC", "QUE", "ONT", "NBS", "NVS", "ORG", "MKT", "BIC", "SIL"],
         "BIC": [
             "AWA", "HYD", "MYS", "NAG", "TRA", "COC", "BAS", "GWA", "IND", "BHO",
             "BUN", "BAG", "JHN", "SUR", "JAS", "JAI", "BIK", "ALW", "MEW", "JOD",
@@ -582,11 +631,12 @@ def init_countries(countries_data, countries_full):
             "PTN", "NAR", "JEY", "KNO", "KHP", "SAT", "PUD", "PTA", "GAR", "BHW", "MUG",
         ],
         "CHI": ["TIB", "KOR"],
+        "TUR": ["TUN", "TRI", "WAL", "MOL"],
+        "RUS": ["FIN"],
         "SIA": ["CMI", "CHP"],
-        "FRA": ["ALD"],
         "SPA": ["CUB", "PHI"],
         "NET": ["DEI"],
-        "USA": ["ITR"],
+        "USA": ["ITR", "LIB"],
     }
     for overlord, subjs in starting_subjects.items():
         if overlord in countries:

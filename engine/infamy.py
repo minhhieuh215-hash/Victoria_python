@@ -41,7 +41,7 @@ def add_infamy(country, amount, reason="", game_state=None):
     if country is None:
         return 0.0
     cur = ensure_infamy_attr(country)
-    new_val = max(0.0, min(200.0, round(cur + float(amount), 1)))
+    new_val = max(0.0, min(150.0, round(cur + float(amount), 1)))
     country.infamy = new_val
     if reason and abs(amount) >= 0.5:
         d_str = game_state.current_date.short if (game_state and hasattr(game_state, "current_date")) else ""
@@ -49,6 +49,63 @@ def add_infamy(country, amount, reason="", game_state=None):
         country.infamy_log.insert(0, f"{prefix}{reason} ({amount:+.1f})")
         country.infamy_log = country.infamy_log[:8]
     return new_val
+
+
+def handle_post_war_infamy_reset(game_state, victor_tag=None, loser_tag=None, is_white_peace=False, war_info=None, involved_tags=None):
+    """Sau khi kết thúc chiến tranh (đặc biệt là Chiến tranh Trừng phạt khi Tai tiếng >= 100),
+    giảm mạnh (-100) hoặc reset về 0 điểm Tai tiếng + cấp thời gian ân hạn để tránh bị Liên minh Trừng phạt đánh liên hoàn!
+    """
+    if game_state is None:
+        return
+    is_containment = False
+    if isinstance(war_info, dict):
+        if war_info.get("war_goal_a") == "cut_down_to_size" or war_info.get("war_goal_b") == "cut_down_to_size":
+            is_containment = True
+
+    tags_to_check = set()
+    if victor_tag:
+        tags_to_check.add(victor_tag)
+    if loser_tag:
+        tags_to_check.add(loser_tag)
+    if involved_tags:
+        tags_to_check.update(involved_tags)
+
+    for tag in tags_to_check:
+        c = game_state.countries.get(tag)
+        if not c:
+            continue
+        cur_inf = ensure_infamy_attr(c)
+        if cur_inf < 95.0 and not is_containment:
+            continue
+
+        if is_containment:
+            if tag == loser_tag or is_white_peace:
+                # Chấp nhận hòa bình / thua chiến tranh Trừng phạt -> Xóa sạch Tai tiếng về 0!
+                drop = cur_inf
+                c.infamy = 0.0
+                reason = "Kết thúc Chiến tranh Trừng phạt (Reset về 0)"
+            else:
+                # Đánh bại Liên minh Trừng phạt -> Giảm ngay 100 điểm Tai tiếng (tối đa còn 35) để không bị đánh liên tiếp!
+                new_inf = min(35.0, max(0.0, round(cur_inf - 100.0, 1)))
+                drop = round(cur_inf - new_inf, 1)
+                c.infamy = new_inf
+                reason = "Đẩy lùi Chiến tranh Trừng phạt (-100)"
+        else:
+            # Chiến tranh lớn kết thúc khi đang ở ngưỡng Pariah (>=100) -> Xả bớt 100 điểm (giữ lại tối đa 40)
+            new_inf = min(40.0, max(0.0, round(cur_inf - 100.0, 1)))
+            drop = round(cur_inf - new_inf, 1)
+            c.infamy = new_inf
+            reason = "Xả Tai tiếng sau đại chiến"
+
+        if drop > 0.5:
+            d_str = game_state.current_date.short if hasattr(game_state, "current_date") else ""
+            prefix = f"[{d_str}] " if d_str else ""
+            c.infamy_log.insert(0, f"{prefix}{reason} (-{drop:.1f})")
+            c.infamy_log = c.infamy_log[:8]
+
+        if tag == getattr(game_state, "player_tag", None):
+            # Thời gian ân hạn 28 tháng (~2.3 năm) sau khi xử lý xong Pariah
+            game_state._pariah_war_cooldown = max(getattr(game_state, "_pariah_war_cooldown", 0), 28)
 
 
 def monthly_infamy_tick(game_state):

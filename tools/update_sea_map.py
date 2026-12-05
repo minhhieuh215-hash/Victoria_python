@@ -72,14 +72,29 @@ SEA_REMAP = {
     "STATE_URALSK":               {"TRM": "KHI"},  # KZH giữ phần phía Bắc Uralsk, RUS giữ phần Nga, KHI giữ phần Turkmen/Uralsk!
     "STATE_SYRDARYA":             {"KOK": "BUK", "OZH": "KZH", "UZH": "KZH"},  # Syrdarya thuộc Bukhara + phần thảo nguyên cho Kazakhs!
     "STATE_KIRGHIZIA":            {"CHI": "KOK"},  # Toàn bộ Kirghizia thuộc Kokand!
-    "STATE_AKMOLINSK":            {"OZH": "KZH"},
+    "STATE_AKMOLINSK":            {"OZH": "KZH", "RUS": "KZH"},  # Toàn bộ Akmolinsk thuộc Kazakhs (KZH)!
     "STATE_SEMIRECHE":            {"OZH": "KZH"},
     "STATE_CHELYABINSK":          {"OZH": "KZH"},
     "STATE_AKTOBE":               {},
     "STATE_SAMARA":               {},
-    # Ả Rập: Yemen thống nhất (giữ 5 tỉnh HDJ) & xóa bỏ Jabal Shammar (STATE_HAIL chia động bên dưới!)
+    # Nga (RUS): gộp Circassia (CIR), Caucasian Imamate (CHC) & United Baltic States (UBD) vào Nga!
+    "STATE_DAGESTAN":             {"CHC": "RUS"},
+    "STATE_KUBAN":                {"CIR": "RUS"},
+    "STATE_NORTH_CAUCASUS":       {"CHC": "RUS", "CIR": "RUS"},
+    "STATE_TALINN":               {"UBD": "RUS"},
+    "STATE_TARTU":                {"UBD": "RUS"},
+    "STATE_RIGA":                 {"UBD": "RUS"},
+    "STATE_COURLAND":             {"UBD": "RUS"},
+    # Ả Rập: Yemen thống nhất (giữ 5 tỉnh HDJ) & chia STATE_HAIL chuẩn biên giới Iraq ngày nay (mảnh Hail của HDJ sang NEJ!)
     "STATE_YEMEN":                {"ZAI": "YEM", "MAH": "YEM", "KAT": "YEM", "LAH": "YEM"},
     "STATE_HAIL":                 {},
+    # Bắc & Tây Phi 1836 (Algeria ALD thống nhất, Pháp giữ dải ven biển; Dahomey gộp Borgu; Ashanti decentralized)
+    "STATE_ALGIERS":              {"MAS": "ALD"},
+    "STATE_CONSTANTINE":          {"AIT": "ALD", "CON": "ALD"},
+    "STATE_ORAN":                 {"MAS": "ALD"},
+    "STATE_EAST_SAHARA":          {"TUG": "ALD"},
+    "STATE_DAHOMEY":              {"BRG": "DAH"},
+    "STATE_HAUSALAND":            {"BRG": "SOK"},
 }
 
 # 2. Quy tắc chính xác tới từng mã màu Hex tỉnh
@@ -101,10 +116,14 @@ PROVINCE_HEX_OVERRIDES = {
 
 
 def compute_hail_split(hail_po):
-    """Chia toàn bộ các tỉnh JAB trong STATE_HAIL cho EGY / TUR / HDJ / NEJ khớp sát ảnh mẫu #5 (không còn Jabal Shammar!)."""
+    """Chia STATE_HAIL (xóa Jabal Shammar):
+    - Biên giới Ottoman (TUR) và Nejd (NEJ) bám sát đường biên giới phía Nam Iraq ngày nay:
+      chéo thẳng từ góc Jordan-Iraq (4955, 1358) xuống đông nam tới góc Kuwait (5125, 1432), rồi đi ngang ra Vịnh Ba Tư (y ~ 1436).
+    - Mảnh Hail phía Tây giáp Hedjaz chuyển hoàn toàn sang Nejd (NEJ), KHÔNG cắt cho HDJ!
+    """
     p_arr = np.array(Image.open(PROV_IMG_PATH).convert("RGB"))
     u32 = (p_arr[:, :, 0].astype(np.uint32) << 16) | (p_arr[:, :, 1].astype(np.uint32) << 8) | p_arr[:, :, 2].astype(np.uint32)
-    x0, x1, y0, y1 = 4880, 5240, 1250, 1560
+    x0, x1, y0, y1 = 4880, 5260, 1250, 1560
     sub = u32[y0:y1, x0:x1]
 
     res = {}
@@ -120,21 +139,23 @@ def compute_hail_split(hail_po):
         cx = float(xs.mean() + x0)
         cy = float(ys.mean() + y0)
 
-        # Đường biên giới chuẩn theo tọa độ ảnh mẫu #5 trên lưới diag_hail.png:
-        # 1. Mũi Đông Bắc của Ai Cập (Syrian Desert salient): từ (4935, 1395) hướng lên phải tới (5025, 1345) và phía trên (y < 1385)
-        egy_south_y = 1398.0 - 0.52 * (cx - 4935.0)
-        # 2. Biên giới phía Nam của Ottoman Iraq (TUR): chéo từ (4970, 1372) xuống phải tới (5150, 1455)
-        tur_south_y = 1372.0 + 0.46 * (cx - 4970.0)
+        # 1. Tam giác sa mạc Syria (Ai Cập EGY): phía Tây Bắc góc biên giới Jordan-Syria-Iraq (4962, 1358)
+        egy_south_y = 1392.0 - 0.56 * (cx - 4925.0)
 
-        if cx < 5028.0 and cy < egy_south_y and cy < 1395.0:
-            res[hx.upper()] = "EGY"
-        elif cy < tur_south_y:
-            res[hx.upper()] = "TUR"
-        elif cx < 4982.0 and cy < 1485.0:
-            # 1 phần phía Tây Hail (giáp vịnh Aqaba / Bắc Hedjaz) thuộc Hedjaz (HDJ)!
-            res[hx.upper()] = "HDJ"
+        # 2. Biên giới phía Nam Iraq hiện đại (TUR vs NEJ):
+        #    - Đoạn chéo thẳng Tây Bắc -> Đông Nam từ (4955, 1358) tới (5128, 1431)
+        #    - Đoạn ngang sát Kuwait ra Vịnh Ba Tư từ (5128, 1431) tới (5215, 1437)
+        if cx <= 5128.0:
+            iraq_south_y = 1358.0 + 0.422 * (cx - 4955.0)
         else:
-            # Phần lõi rộng phía Nam/Đông Nam nhập thẳng vào Nejd (NEJ)!
+            iraq_south_y = 1431.0 + 0.07 * (cx - 5128.0)
+
+        if cx < 4988.0 and cy < egy_south_y and cy < 1372.0:
+            res[hx.upper()] = "EGY"
+        elif cy <= iraq_south_y and cx >= 4952.0:
+            res[hx.upper()] = "TUR"
+        else:
+            # Toàn bộ phần Hail còn lại (gồm cả dải phía Tây sát Hedjaz!) thuộc về Nejd (NEJ)!
             res[hx.upper()] = "NEJ"
     return res
 
@@ -182,15 +203,19 @@ def main():
     with open(STATES_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-    # Cập nhật Kazakhs (KZH) là nước cần phải khai phá (decentralized) trong data/countries_full.json!
+    # Cập nhật Kazakhs (KZH) & Ashanti (ASH) là nước cần phải khai phá (decentralized) trong data/countries_full.json!
     if os.path.exists(COUNTRIES_FULL_PATH):
         with open(COUNTRIES_FULL_PATH, "r", encoding="utf-8") as f_cf:
             cf = json.load(f_cf)
-        if "KZH" in cf:
-            cf["KZH"]["type"] = "decentralized"
+        changed_cf = []
+        for dec_tag in ("KZH", "ASH"):
+            if dec_tag in cf:
+                cf[dec_tag]["type"] = "decentralized"
+                changed_cf.append(dec_tag)
+        if changed_cf:
             with open(COUNTRIES_FULL_PATH, "w", encoding="utf-8") as f_cf:
                 json.dump(cf, f_cf, ensure_ascii=False, indent=2)
-            print("[OK] Marked KZH (Kazakhs) as decentralized (colonizable) in countries_full.json")
+            print(f"[OK] Marked {changed_cf} as decentralized (colonizable) in countries_full.json")
 
     overrides = {}
     for st_name in SEA_REMAP:

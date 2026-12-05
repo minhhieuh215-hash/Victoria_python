@@ -390,15 +390,15 @@ def calculate_law_enactment(country, category, law_name):
         stall_chance = max(5, 95 - success_chance)
     advance_chance = max(5, 100 - success_chance - stall_chance)
 
-    # Thời gian dự kiến (3..6 lượt) dựa theo đối trọng
+    # Thời gian dự kiến thực tế kiểu Victoria 3 (8..16 tháng/lượt tùy mức ủng hộ)
     if success_chance >= 60:
-        turns_est = 3
+        turns_est = 8
     elif success_chance >= 40:
-        turns_est = 4
+        turns_est = 11
     elif success_chance >= 25:
-        turns_est = 5
+        turns_est = 14
     else:
-        turns_est = 6
+        turns_est = 18
 
     return {
         "success_chance": success_chance,
@@ -429,21 +429,20 @@ def start_law_enactment(country, category, law_name):
     return country.enacting_law
 
 
-def improve_faction_relation(country, ig_id, cost=80):
-    """Vận động / cải thiện quan hệ với 1 phe phái (-£80, +4 Quan hệ)."""
+def improve_faction_relation(country, ig_id, cost=15):
+    """Bật / Tắt vận động Phe phái theo lượt (+1 Quan hệ mỗi lượt, tốn £15/tháng — không cộng dồn tức thì!)."""
     factions = ensure_interest_groups(country)
     f = factions.get(ig_id)
-    if not f or f.get("improved_this_turn"):
-        return False, "Đã vận động phe phái này trong lượt này!"
-    if country.treasury < cost:
-        return False, f"Không đủ ngân khố (cần £{cost})!"
-    country.treasury -= cost
-    f["approval"] = min(20, f["approval"] + 4)
-    f["suppressed"] = False
-    f["improved_this_turn"] = True
-    country.unrest = max(0.0, getattr(country, "unrest", 5.0) - 2.0)
+    if not f:
+        return False, "Không tìm thấy phe phái!"
+    cur = bool(f.get("bolstering", False))
+    f["bolstering"] = not cur
+    if f["bolstering"]:
+        f["suppressed"] = False
+        recalculate_faction_clout(country)
+        return True, f"Đang vận động {f['name']} (+1 QH/lượt, -£15/tháng)"
     recalculate_faction_clout(country)
-    return True, f"Đã vận động {f['name']} (+4 Quan hệ)"
+    return True, f"Đã ngừng vận động {f['name']}"
 
 
 def toggle_faction_government(country, ig_id):
@@ -474,6 +473,7 @@ def toggle_suppress_faction(country, ig_id):
         return False
     f["suppressed"] = not f["suppressed"]
     if f["suppressed"]:
+        f["bolstering"] = False
         f["approval"] = max(-20, f["approval"] - 4)
         country.unrest = min(100.0, getattr(country, "unrest", 5.0) + 4.0)
     recalculate_faction_clout(country)
@@ -481,10 +481,16 @@ def toggle_suppress_faction(country, ig_id):
 
 
 def monthly_factions_and_law_tick(country, game_state, is_player=False):
-    """Cập nhật Phe phái và Tiến trình Thông qua Luật mỗi tháng."""
+    """Cập nhật Phe phái (+1 QH/lượt khi vận động) và Tiến trình Thông qua Luật thực tế (8-16 tháng) mỗi tháng."""
     factions = ensure_interest_groups(country)
     for f in factions.values():
         f["improved_this_turn"] = False
+        # Vận động phe phái tăng từ từ +1 Quan hệ mỗi lượt (giống Bolster của Victoria 3!)
+        if f.get("bolstering"):
+            f["approval"] = min(20, f["approval"] + 1)
+            country.unrest = max(0.0, getattr(country, "unrest", 5.0) - 0.5)
+            if f["approval"] >= 20:
+                f["bolstering"] = False
         # Trở về mức cân bằng nhẹ theo thời gian
         if f["suppressed"]:
             country.unrest = min(100.0, getattr(country, "unrest", 5.0) + 0.6)
@@ -499,7 +505,7 @@ def monthly_factions_and_law_tick(country, game_state, is_player=False):
 
     cat = enacting["category"]
     law = enacting["law_name"]
-    # Tính lại tỉ lệ theo quan hệ phe phái hiện tại (người chơi cải thiện quan hệ giữa chừng sẽ có tác dụng ngay!)
+    # Tính lại tỉ lệ theo quan hệ phe phái hiện tại
     odds = calculate_law_enactment(country, cat, law)
     enacting["success_chance"] = odds["success_chance"]
     enacting["stall_chance"] = odds["stall_chance"]
@@ -515,19 +521,19 @@ def monthly_factions_and_law_tick(country, game_state, is_player=False):
     vi_law = get_law_info(law)[0]
 
     if roll <= s_ch:
-        # Tiến triển mạnh!
-        gain = random.randint(32, 46)
+        # Tiến triển vững chắc (+10..17% -> ~8-12 lượt thực tế!)
+        gain = random.randint(10, 17)
         enacting["progress"] = min(100, enacting.get("progress", 0) + gain)
-        enacting["last_note"] = f"Nghị viện ủng hộ! Tiến độ +{gain}%."
+        enacting["last_note"] = f"Nghị viện ủng hộ! Tiến độ +{gain}% (tháng thứ {enacting['turns_elapsed']})."
     elif roll <= s_ch + st_ch:
         # Bị phe phái & dân chúng phản đối -> Bế tắc!
         enacting["stalls"] = enacting.get("stalls", 0) + 1
-        country.unrest = min(100.0, getattr(country, "unrest", 5.0) + 7.5)
+        country.unrest = min(100.0, getattr(country, "unrest", 5.0) + 5.5)
         opp_str = ", ".join(odds["opposers"][:3]) if odds["opposers"] else "dân chúng bảo thủ"
-        enacting["last_note"] = f"Bị {opp_str} phản đối! (Bế tắc {enacting['stalls']}/3, Bất ổn +7.5%)"
+        enacting["last_note"] = f"Bị {opp_str} phản đối! (Bế tắc {enacting['stalls']}/4, Bất ổn +5.5%)"
 
-        # Nếu bế tắc 3 lần -> Dự luật THẤT BẠI
-        if enacting["stalls"] >= 3:
+        # Nếu bế tắc 4 lần -> Dự luật THẤT BẠI
+        if enacting["stalls"] >= 4:
             country.enacting_law = None
             country.prestige = max(0, country.prestige - 5)
             for fid, f in factions.items():
@@ -538,16 +544,16 @@ def monthly_factions_and_law_tick(country, game_state, is_player=False):
                     "title": "DỰ LUẬT BỊ PHẢN ĐỐI & THẤT BẠI!",
                     "desc": (
                         f"Dự luật '{vi_law}' đã vấp phải làn sóng phản đối dữ dội từ {opp_str} "
-                        f"và buộc phải hủy bỏ sau 3 lần bế tắc!\n\n"
-                        f"Mẹo: Vào Chính trị -> tab Phe phái để cải thiện quan hệ với phe ủng hộ hoặc đưa họ vào Chính phủ trước khi trình lại luật."
+                        f"và buộc phải hủy bỏ sau 4 lần bế tắc!\n\n"
+                        f"Mẹo: Vào Chính trị -> tab Phe phái để bật Vận động (+1 QH/lượt) cho phe ủng hộ hoặc đưa họ vào Chính phủ trước khi trình lại luật."
                     ),
                     "type": "simple",
                     "effect_text": "Bất ổn tăng, Uy tín -5",
                 })
             return
     else:
-        # Tranh luận hòa hoãn -> tiến triển chậm
-        gain = random.randint(15, 24)
+        # Tranh luận hòa hoãn -> tiến triển chậm (+4..8%)
+        gain = random.randint(4, 8)
         enacting["progress"] = min(100, enacting.get("progress", 0) + gain)
         enacting["last_note"] = f"Đang tranh luận ôn hòa tại nghị viện (+{gain}%)."
 
